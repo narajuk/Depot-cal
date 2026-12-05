@@ -131,6 +131,20 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 #vp .plerr{margin-top:12px;background:#fdeceb;color:#b42318;border-radius:10px;padding:10px;text-align:center;font-weight:700}
 #vp .vptot td{font-weight:700;border-top:2px solid #cbd5e1}
 #vp table small{color:#64748b}
+#vp .vpx{width:40px;height:40px;padding:0;border:0;border-radius:10px;background:#fff0ef;color:#b42318;font-size:18px;flex:0 0 auto}
+#vp .vprow{border-top:1px solid #d9e3ef;padding:10px 0}
+#vp .vphead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+#vp .vpline{display:flex;align-items:center;gap:6px;margin-top:8px}
+#vp .vpline input{flex:1;min-width:0;text-align:center;font-weight:700}
+#vp .vpline span{font-size:22px;color:#64748b}
+#vp .vpsign{width:40px;height:44px;padding:0;border:1px solid #cbd5e1;border-radius:8px;background:#e7eef6;color:#17324b;font-size:22px;font-weight:700;flex:0 0 auto}
+#vp .vpres{margin-top:6px;text-align:center;font-weight:700;color:#16804a;font-size:14px}
+#vp .plres3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+#vp .plres3 .pltile{background:#e8f2fe;border-radius:12px;padding:12px 6px;text-align:center}
+#vp .plres3 .pltile span{display:block;font-size:11px;color:#64748b}
+#vp .plres3 .pltile b{display:block;font-size:22px;color:#1769aa;margin:4px 0}
+#vp .plres3 .pltile.vpveh{background:#e3f6e9}
+#vp .plres3 .pltile.vpveh b{color:#157f3b}
 </style></head>
 <body>
 <header><h1>📦 Depot Stock Counting</h1><p>Offline Web App · Line-wise Counting · MRP Value · Calculator · Freight · Price Match</p></header>
@@ -178,20 +192,28 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <button class="vk" onclick="SC.key('0')">0</button><button class="vk" onclick="SC.key('00')">00</button><button class="vk vop" onclick="SC.key('−')">−</button><button class="vk vnl" onclick="SC.key('↵')">↵</button>
 </div></div></div>
 </section>
-<section id="vehicle" class="panel"><div id="vp"><div class="card">
+<section id="vehicle" class="panel"><div id="vp">
+<div class="card">
 <h2 style="margin:0 0 6px">🚛 Vehicle Loading · Weight Plan</h2>
-<p class="muted">Enter the total order weight and the number of vehicles. The plan shows how much weight goes into each vehicle. Add the capacity per vehicle to plan by capacity.</p>
-<label>Fill from an order (optional)</label>
+<p class="muted">Bring in the items of an order, or add items yourself. It works out the total boxes, tons and how many vehicles are needed. The bracket next to each quantity adds (+) or removes (−) boxes, for example 650 (+50) = 700.</p>
+<label>Load items from an order</label>
 <select id="vp_ord" onfocus="VP.refresh()" onchange="VP.fromOrder(this.value)"><option value="">— choose an order —</option></select>
-<label>Total Order Weight</label>
+<label>Add an item</label>
+<input id="vp_q" type="text" autocomplete="off" placeholder="Search product, e.g. sunflower 15 tin" oninput="VP.search()">
+<div id="vp_res"></div>
+</div>
+<div id="vp_items"></div>
+<div class="card">
+<label>Total Order Weight <span id="vp_auto" class="muted"></span></label>
 <div class="row"><input id="vp_w" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 10" oninput="VP.calc()"><select id="vp_u" onchange="VP.calc()" style="flex:0 0 90px"><option value="MT">MT</option><option value="KG">KG</option></select></div>
-<label>Number of Vehicles</label>
+<label>Capacity per Vehicle in MT</label>
+<input id="vp_c" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 9" oninput="VP.calc()">
+<label>Number of Vehicles (optional)</label>
 <input id="vp_n" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 3" oninput="VP.calc()">
-<label>Capacity per Vehicle in MT (optional)</label>
-<input id="vp_c" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 4" oninput="VP.calc()">
 <div id="vp_out"></div>
 <button class="secondary" style="width:100%;margin-top:14px" onclick="VP.clear()">Clear</button>
-</div></div></section>
+</div>
+</div></section>
 <section id="planner" class="panel"><div id="pl"><div class="card">
 <h2 style="margin:0 0 6px">📐 Planner</h2>
 <p class="muted">Enter the target quantity and how many fit in one row. You can type a pattern such as 9×5 (= 45). It shows how many full rows fit and how many are left loose.</p>
@@ -528,6 +550,7 @@ function clr(code,i){
   if(it.lines.length>1)it.lines.splice(i,1);else it.lines[0]='';
   A={code:code,i:Math.min(i,it.lines.length-1)};save();render();
 }
+function orderItems(id){const o=D.orders.find(function(x){return x.id===id});if(!o)return [];return o.items.map(function(it){return{code:it.code,boxes:calcItem(it).ord}}).filter(function(x){return x.boxes>0})}
 function text(){
   const o=cur();if(!o)return '';
   const L=['Order/Vehicle: '+(o.no||'-'),'Customer: '+(o.cu||'-'),'Date: '+fmtDate(o.date||todayStr()),''];
@@ -546,7 +569,7 @@ function copy(){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fb(t,done)})}else fb(t,done);
 }
 syncTop();render();
-return{newOrder:newOrder,pick:pick,meta:meta,delOrder:delOrder,search:search,add:add,rm:rm,sel:sel,key:key,clr:clr,copy:copy,text:text,weights:weights};
+return{newOrder:newOrder,pick:pick,meta:meta,delOrder:delOrder,search:search,add:add,rm:rm,sel:sel,key:key,clr:clr,copy:copy,text:text,weights:weights,items:orderItems};
 })();
 </script>
 <script>
@@ -607,11 +630,14 @@ return{sel:sel,key:key,sync:sync};
 </script>
 <script>
 const VP=(function(){
-const K='vplan';
+const K='vplan';let items=[];
 function $(i){return document.getElementById(i)}
 function nz(v){v=String(v).replace(/,/g,'.').replace(/[^0-9.]/g,'');const p=v.split('.');if(p.length>2)v=p[0]+'.'+p.slice(1).join('');return parseFloat(v)}
+function r2(n){return Math.round(n*100)/100}
 function mt(kg){return (kg/1000).toFixed(3)}
-function save(){try{localStorage.setItem(K,JSON.stringify({w:$('vp_w').value,u:$('vp_u').value,n:$('vp_n').value,c:$('vp_c').value}))}catch(e){}}
+function prod(code){return master.find(function(p){return p[0]===code})}
+function effQ(it){const q=nz(it.q),a=nz(it.a),b=isNaN(q)?0:q,d=isNaN(a)?0:a;return Math.max(0,r2(b+(it.s==='−'?-d:d)))}
+function save(){try{localStorage.setItem(K,JSON.stringify({w:$('vp_w').value,u:$('vp_u').value,n:$('vp_n').value,c:$('vp_c').value,items:items}))}catch(e){}}
 function orders(){return(typeof OL!=='undefined')?OL.weights():[]}
 function refresh(){
   const sel=$('vp_ord'),keep=sel.value;
@@ -619,15 +645,50 @@ function refresh(){
   sel.value=keep;
 }
 function fromOrder(id){
-  if(!id)return;const o=orders().find(function(x){return x.id===id});if(!o)return;
-  $('vp_u').value='MT';$('vp_w').value=mt(o.kg);calc();
+  if(!id||typeof OL==='undefined')return;
+  items=OL.items(id).map(function(x){return{code:x.code,q:String(x.boxes),a:'',s:'+'}});
+  $('vp_ord').value='';draw();sync();
+}
+function resText(it){const p=prod(it.code),w=p?p[2]:0,e=effQ(it);return '= '+e+' boxes · '+mt(e*w)+' MT'}
+function row(it,i){
+  const p=prod(it.code),w=p?p[2]:0,name=p?sn(p[1]):it.code+' (not in product list)';
+  return '<div class="vprow"><div class="vphead"><div><b>'+esc(name)+'</b><div class="muted">'+it.code+' · '+w+' kg/box</div></div><button class="vpx" onclick="VP.rm('+i+')">✕</button></div>'+
+  '<div class="vpline"><input id="vpq_'+i+'" type="text" inputmode="numeric" autocomplete="off" placeholder="Boxes" value="'+esc(it.q)+'" oninput="VP.setQ('+i+',this.value)"><span>(</span><button class="vpsign" id="vps_'+i+'" onclick="VP.sign('+i+')">'+(it.s==='−'?'−':'+')+'</button><input type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="'+esc(it.a)+'" oninput="VP.setA('+i+',this.value)"><span>)</span></div>'+
+  '<div class="vpres" id="vpres_'+i+'">'+resText(it)+'</div></div>';
+}
+function draw(){
+  $('vp_items').innerHTML=items.length?'<div class="card"><strong>Items ('+items.length+')</strong>'+items.map(row).join('')+'<button class="secondary" style="width:100%;margin-top:10px" onclick="VP.clearItems()">Remove all items</button></div>':'';
+}
+function upd(i){const el=$('vpres_'+i);if(el)el.textContent=resText(items[i]);sync()}
+function setQ(i,v){items[i].q=v;upd(i)}
+function setA(i,v){items[i].a=v;upd(i)}
+function sign(i){items[i].s=items[i].s==='−'?'+':'−';const b=$('vps_'+i);if(b)b.textContent=items[i].s;upd(i)}
+function rm(i){items.splice(i,1);draw();sync()}
+function clearItems(){if(items.length&&!confirm('Remove all items?'))return;items=[];draw();sync()}
+function search(){
+  const q=$('vp_q').value.toUpperCase().split(/\s+/).filter(Boolean);
+  if(!q.length){$('vp_res').innerHTML='';return}
+  const have=new Set(items.map(function(i){return i.code}));
+  const f=master.filter(function(p){return !have.has(p[0])&&q.every(function(t){return (p[0]+' '+p[1].toUpperCase()+' '+sn(p[1])).includes(t)})}).slice(0,10);
+  $('vp_res').innerHTML=f.length?f.map(function(p){return '<div class="reportrow"><span><b>'+p[0]+'</b> · '+esc(sn(p[1]))+'<br><small>'+p[2].toFixed(3)+' kg/box</small></span><button onclick="VP.add(\''+p[0]+'\')">Add</button></div>'}).join(''):'<p class="muted">No matching product</p>';
+}
+function add(code){
+  if(items.some(function(i){return i.code===code}))return;
+  items.push({code:code,q:'',a:'',s:'+'});$('vp_q').value='';$('vp_res').innerHTML='';
+  draw();sync();const el=$('vpq_'+(items.length-1));if(el)el.focus();
+}
+function totals(){let b=0,kg=0;items.forEach(function(it){const p=prod(it.code),e=effQ(it);b+=e;kg+=e*(p?p[2]:0)});return{b:r2(b),kg:kg}}
+function sync(){
+  if(items.length){const t=totals();$('vp_u').value='MT';$('vp_w').value=mt(t.kg);$('vp_auto').textContent='(from '+items.length+' items, '+t.b+' boxes)'}
+  else $('vp_auto').textContent='';
+  calc();
 }
 function calc(){
   save();
   const out=$('vp_out'),w=nz($('vp_w').value),tk=isNaN(w)?NaN:($('vp_u').value==='MT'?w*1000:w);
   let n=Math.floor(nz($('vp_n').value));const cap=nz($('vp_c').value),ck=cap>0?cap*1000:0;
   if(!(tk>0)){out.innerHTML='';return}
-  if(!(n>0)&&!ck){out.innerHTML='<div class="plerr">Enter the number of vehicles or the capacity per vehicle</div>';return}
+  if(!(n>0)&&!ck){out.innerHTML='<div class="plnote">Total weight: <b>'+mt(tk)+' MT</b></div><div class="plerr">Enter the capacity per vehicle (or the number of vehicles) to plan the vehicles</div>';return}
   const byCap=ck?Math.ceil(tk/ck-1e-9):0;
   if(!(n>0))n=byCap;
   if(n>200){out.innerHTML='<div class="plerr">Too many vehicles. Check the capacity.</div>';return}
@@ -641,18 +702,21 @@ function calc(){
   if(ck){
     if(even>ck+1e-9)notes+='<div class="plerr">Even split of '+mt(even)+' MT is more than the capacity of '+mt(ck)+' MT. At least '+byCap+' vehicles are needed.</div>';
     if(rem>1e-6)notes+='<div class="plerr">'+mt(rem)+' MT does not fit in '+n+' vehicles of '+mt(ck)+' MT. Add more vehicles.</div>';
-    else notes+='<div class="plnote">Vehicles needed at full capacity: <b>'+byCap+'</b> · Spare capacity: <b>'+mt(n*ck-tk)+' MT</b></div>';
+    else notes+='<div class="plnote">Spare capacity: <b>'+mt(n*ck-tk)+' MT</b></div>';
   }
-  out.innerHTML='<div class="plres"><div class="pltile"><span>Total Weight</span><b>'+mt(tk)+'</b><span>MT</span></div><div class="pltile"><span>Even split per vehicle</span><b>'+mt(even)+'</b><span>MT</span></div></div>'+
+  out.innerHTML='<div class="plres3"><div class="pltile"><span>Total Weight</span><b>'+mt(tk)+'</b><span>MT</span></div>'+
+    (ck?'<div class="pltile vpveh"><span>Vehicles Needed</span><b>'+byCap+'</b><span>at '+mt(ck)+' MT each</span></div>':'')+
+    '<div class="pltile"><span>Even split</span><b>'+mt(even)+'</b><span>MT per vehicle</span></div></div>'+
     '<table class="pmtab"><tr><th>Vehicle</th><th>Even split (MT)</th>'+(ck?'<th>Fill to capacity (MT)</th>':'')+'</tr>'+rows+'</table>'+notes;
 }
-function clear(){['vp_w','vp_n','vp_c'].forEach(function(i){$(i).value=''});$('vp_ord').value='';calc()}
-try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o){$('vp_w').value=o.w||'';$('vp_u').value=o.u==='KG'?'KG':'MT';$('vp_n').value=o.n||'';$('vp_c').value=o.c||''}}catch(e){}
-refresh();calc();
+function clear(){items=[];['vp_w','vp_n','vp_c','vp_q'].forEach(function(i){$(i).value=''});$('vp_res').innerHTML='';$('vp_ord').value='';draw();sync()}
+try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o){$('vp_w').value=o.w||'';$('vp_u').value=o.u==='KG'?'KG':'MT';$('vp_n').value=o.n||'';$('vp_c').value=o.c||'';if(Array.isArray(o.items))items=o.items.filter(function(x){return x&&x.code})}}catch(e){}
+refresh();draw();if(items.length)sync();else calc();
 const tb=document.querySelector('[data-tab=vehicle]');if(tb)tb.addEventListener('click',refresh);
-return{calc:calc,refresh:refresh,fromOrder:fromOrder,clear:clear};
+return{calc:calc,refresh:refresh,fromOrder:fromOrder,clear:clear,rm:rm,setQ:setQ,setA:setA,sign:sign,search:search,add:add,clearItems:clearItems};
 })();
 </script>
+
 
 <!-- ===== ADD-ON: Freight + Price Match tabs (paste just before </body>) ===== -->
 <style>
