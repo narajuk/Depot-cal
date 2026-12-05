@@ -131,6 +131,9 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 #vp .plerr{margin-top:12px;background:#fdeceb;color:#b42318;border-radius:10px;padding:10px;text-align:center;font-weight:700}
 #vp .vptot td{font-weight:700;border-top:2px solid #cbd5e1}
 #vp table small{color:#64748b}
+#vp .vpord{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:8px;padding:10px 12px;text-align:left;background:#e8f2fe;color:#17324b;border:1px solid #cbd5e1;border-radius:10px;font-weight:400;font-size:14px}
+#vp .vpord b{font-weight:700}
+#vp .vpord span{color:#64748b;font-size:12px;white-space:nowrap}
 #vp .vpx{width:40px;height:40px;padding:0;border:0;border-radius:10px;background:#fff0ef;color:#b42318;font-size:18px;flex:0 0 auto}
 #vp .vprow{border-top:1px solid #d9e3ef;padding:10px 0}
 #vp .vphead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
@@ -147,8 +150,8 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 #vp .plres3 .pltile.vpveh b{color:#157f3b}
 </style></head>
 <body>
-<header><h1>📦 Depot Stock Counting</h1><p>Offline Web App · Line-wise Counting · MRP Value · Calculator · Freight · Price Match</p></header>
-<div id="calcFloat" class="no-print" style="display:none"><div id="calcDrag"><span>🧮 Calculator</span><button id="calcX" onclick="CF.close()">✕</button></div>
+<header><h1>Depot Stock Counting</h1><p>Stock counting · Order loading · Vehicle planning · Freight · Price match</p></header>
+<div id="calcFloat" class="no-print" style="display:none"><div id="calcDrag"><span>Calculator</span><button id="calcX" onclick="CF.close()">✕</button></div>
 <div class="calc"><div id="display" class="display">0</div><div id="calcResult" class="calcresult"></div><div class="keys">
 <button class="fn" onclick="clearCalc()">AC</button><button class="fn" onclick="percent()">%</button><button class="fn" onclick="backspace()">⌫</button><button class="op" onclick="key('÷')">÷</button>
 <button onclick="key('7')">7</button><button onclick="key('8')">8</button><button onclick="key('9')">9</button><button class="op" onclick="key('×')">×</button>
@@ -159,14 +162,14 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 </div>
 <div class="wrap">
 <div id="tabbar" class="no-print"><nav class="tabs no-print">
-<button class="tab active" data-tab="count" onclick="tab('count')">📦 Stock Counting</button>
-<button class="tab" data-tab="vehicle" onclick="tab('vehicle')">🚛 Vehicle Loading</button>
-<button class="tab" data-tab="planner" onclick="tab('planner')">📐 Planner</button>
-<button class="tab" data-tab="orderload" onclick="tab('orderload')">📋 Order Loading</button>
-<button class="tab" data-tab="report" onclick="tab('report')">📊 Stock Report</button>
-<button class="tab" data-tab="settings" onclick="tab('settings')">⚙️ Product Settings</button>
-<button class="tab" data-tab="products" onclick="tab('products')">✏️ Add / Edit Products</button>
-</nav><button id="calcBtn" onclick="CF.toggle()" aria-label="Calculator">🧮</button></div>
+<button class="tab active" data-tab="count" onclick="tab('count')">Stock Counting</button>
+<button class="tab" data-tab="vehicle" onclick="tab('vehicle')">Vehicle Loading</button>
+<button class="tab" data-tab="planner" onclick="tab('planner')">Planner</button>
+<button class="tab" data-tab="orderload" onclick="tab('orderload')">Order Loading</button>
+<button class="tab" data-tab="report" onclick="tab('report')">Stock Report</button>
+<button class="tab" data-tab="settings" onclick="tab('settings')">Product Settings</button>
+<button class="tab" data-tab="products" onclick="tab('products')">Add / Edit Products</button>
+</nav><button id="calcBtn" onclick="CF.toggle()" aria-label="Calculator"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx=".8"/><path d="M8.5 13.2h.01M12 13.2h.01M15.5 13.2h.01M8.5 17h.01M12 17h.01M15.5 17h.01" stroke-width="2.4"/></svg></button></div>
 <section id="count" class="panel active">
 <div class="stats">
 <div class="stat"><small>Products Counted</small><b id="sProducts">0</b></div>
@@ -194,10 +197,11 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 </section>
 <section id="vehicle" class="panel"><div id="vp">
 <div class="card">
-<h2 style="margin:0 0 6px">🚛 Vehicle Loading · Weight Plan</h2>
+<h2 style="margin:0 0 6px">Vehicle Loading · Weight Plan</h2>
 <p class="muted">Bring in the items of an order, or add items yourself. It works out the total boxes, tons and how many vehicles are needed. The bracket next to each quantity adds (+) or removes (−) boxes, for example 650 (+50) = 700.</p>
 <label>Load items from an order</label>
-<select id="vp_ord" onfocus="VP.refresh()" onchange="VP.fromOrder(this.value)"><option value="">— choose an order —</option></select>
+<div id="vp_orders"></div>
+<div id="vp_msg" class="muted" style="margin-top:6px"></div>
 <label>Add an item</label>
 <input id="vp_q" type="text" autocomplete="off" placeholder="Search product, e.g. sunflower 15 tin" oninput="VP.search()">
 <div id="vp_res"></div>
@@ -215,7 +219,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 </div>
 </div></section>
 <section id="planner" class="panel"><div id="pl"><div class="card">
-<h2 style="margin:0 0 6px">📐 Planner</h2>
+<h2 style="margin:0 0 6px">Planner</h2>
 <p class="muted">Enter the target quantity and how many fit in one row. You can type a pattern such as 9×5 (= 45). It shows how many full rows fit and how many are left loose.</p>
 <label>Target Quantity (boxes)</label>
 <input id="pl_t" type="text" inputmode="text" autocomplete="off" placeholder="e.g. 225 or 65×2+5" oninput="PL.calc()" onfocus="PL.foc('pl_t')">
@@ -229,7 +233,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 </div></div></section>
 <section id="orderload" class="panel"><div id="ol">
 <div class="card">
-<h2 style="margin:0 0 8px">📋 Order Loading</h2>
+<h2 style="margin:0 0 8px">Order Loading</h2>
 <div class="row"><select id="ol_sel" onchange="OL.pick(this.value)"></select><button onclick="OL.newOrder()">+ New Order</button></div>
 <div id="ol_empty" class="muted" style="margin-top:10px">Tap "+ New Order" to start. Add the order's items with the quantity from the order sheet, then count each load with patterns like 65×2+1.</div>
 </div>
@@ -259,7 +263,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 </section>
 <section id="products" class="panel">
 <div class="card">
-<h2 id="formTitle" style="margin-top:0">➕ Add New Product</h2>
+<h2 id="formTitle" style="margin-top:0">Add New Product</h2>
 <p class="muted">Enter new products here. After saving, they will appear in Product Search and Settings.</p>
 <label>Product Code</label><input id="newCode" inputmode="numeric" placeholder="e.g. 180000999">
 <label>Product Name / Description</label><input id="newName" placeholder="Enter full product description">
@@ -381,8 +385,8 @@ function exportCSV(){let rows=[["Product Code","Description","KG per Box","Piece
 let editingCode=null;
 function saveMaster(){try{localStorage.setItem(MASTER_KEY,JSON.stringify(master))}catch(e){}}
 function renameCode(o,n){[state.counts,state.mrp,state.recount,state.target,state.loose].forEach(obj=>{if(obj&&o in obj){obj[n]=obj[o];delete obj[o]}});state.selected=state.selected.map(c=>c===o?n:c);state.hidden=state.hidden.map(c=>c===o?n:c)}
-function endEdit(){editingCode=null;document.getElementById("formTitle").textContent="➕ Add New Product";document.getElementById("saveProdBtn").textContent="Save New Product"}
-function startEdit(code){const p=master.find(x=>x[0]===code);if(!p)return;editingCode=code;document.getElementById("newCode").value=p[0];document.getElementById("newName").value=p[1];document.getElementById("newWeight").value=p[2];document.getElementById("newPieces").value=p[3];document.getElementById("newMrp").value=state.mrp[code]||"";document.getElementById("formTitle").textContent="✏️ Edit Product";document.getElementById("saveProdBtn").textContent="Update Product";document.getElementById("productMessage").textContent="";document.getElementById("newCode").scrollIntoView({block:"center"})}
+function endEdit(){editingCode=null;document.getElementById("formTitle").textContent="Add New Product";document.getElementById("saveProdBtn").textContent="Save New Product"}
+function startEdit(code){const p=master.find(x=>x[0]===code);if(!p)return;editingCode=code;document.getElementById("newCode").value=p[0];document.getElementById("newName").value=p[1];document.getElementById("newWeight").value=p[2];document.getElementById("newPieces").value=p[3];document.getElementById("newMrp").value=state.mrp[code]||"";document.getElementById("formTitle").textContent="Edit Product";document.getElementById("saveProdBtn").textContent="Update Product";document.getElementById("productMessage").textContent="";document.getElementById("newCode").scrollIntoView({block:"center"})}
 function deleteProduct(code){const p=master.find(x=>x[0]===code);if(!p)return;if(!confirm("Delete "+code+" · "+sn(p[1])+"? Its saved counts will also be removed."))return;master=master.filter(x=>x[0]!==code);[state.counts,state.mrp,state.recount,state.target,state.loose].forEach(o=>{if(o)delete o[code]});state.selected=state.selected.filter(c=>c!==code);state.hidden=state.hidden.filter(c=>c!==code);if(editingCode===code)clearNewProductForm();saveMaster();save();customProductList();picker();renderSelected();settingsList()}
 function addNewMasterProduct(){
  const code=document.getElementById("newCode").value.trim();
@@ -501,8 +505,8 @@ function render(){
     const mr=mrpOf(it),pc=p?p[3]:0,dm=+state.mrp[it.code]||0;
     const rows=it.lines.map((l,i)=>{const v=ev(l);return '<div class="vrow"><button class="vx" onclick="OL.clr(\''+it.code+'\','+i+')">✕</button><div class="vln '+(act&&A.i===i?'von':'')+'" onclick="OL.sel(\''+it.code+'\','+i+')">'+esc(l)+'</div><span class="vres '+(isNaN(v)?'verr':'')+'">'+(isNaN(v)?'?':'= '+v)+'</span></div>'}).join('');
     return '<div class="vcard '+(act?'vact':'')+'"><div class="olhead"><div><b>'+esc(name)+'</b><div class="muted">'+it.code+' · '+w+' kg/box</div></div><button class="red" onclick="OL.rm(\''+it.code+'\')">Remove</button></div>'+
-    '<div class="vtgt '+(act&&A.i===-1?'von':'')+'" style="margin-top:10px" onclick="OL.sel(\''+it.code+'\',-1)"><span>🎯 Ordered</span><b>'+(it.t?esc(it.t):'—')+(/[+×−]/.test(it.t)&&!isNaN(c.tv)?' = '+c.tv:'')+'</b></div>'+
-    '<div class="vtgt '+(act&&A.i===-2?'von':'')+'" style="margin-top:8px;margin-bottom:10px" onclick="OL.sel(\''+it.code+'\',-2)"><span>💰 MRP per piece</span><b>'+(it.mrp?'₹'+esc(it.mrp):(dm>0?'₹'+dm+' (default)':'—'))+'</b></div>'+rows+
+    '<div class="vtgt '+(act&&A.i===-1?'von':'')+'" style="margin-top:10px" onclick="OL.sel(\''+it.code+'\',-1)"><span>Ordered</span><b>'+(it.t?esc(it.t):'—')+(/[+×−]/.test(it.t)&&!isNaN(c.tv)?' = '+c.tv:'')+'</b></div>'+
+    '<div class="vtgt '+(act&&A.i===-2?'von':'')+'" style="margin-top:8px;margin-bottom:10px" onclick="OL.sel(\''+it.code+'\',-2)"><span>MRP per piece</span><b>'+(it.mrp?'₹'+esc(it.mrp):(dm>0?'₹'+dm+' (default)':'—'))+'</b></div>'+rows+
     '<div class="vsum"><div><span>Loaded</span><b>'+c.loaded+'</b></div><div><span>Ordered</span><b>'+c.ord+'</b></div><div class="vbal '+(c.bal===0&&c.ord>0?'vok':c.bal<0?'vneg':'')+'"><span>'+(c.bal<0?'Excess':'Remaining')+'</span><b>'+Math.abs(c.bal)+'</b></div></div>'+
     '<div class="olst '+st.cls+'">'+st.t+'</div><div class="muted" style="text-align:center">Loaded '+mt(c.loaded*w)+' of '+mt(c.ord*w)+'</div>'+(mr>0?'<div class="muted" style="text-align:center">MRP value: '+money(c.loaded*pc*mr)+' of '+money(c.ord*pc*mr)+'</div>':'')+'</div>'}).join('');
   let h='Tap an item\'s Ordered box or a line';
@@ -550,7 +554,7 @@ function clr(code,i){
   if(it.lines.length>1)it.lines.splice(i,1);else it.lines[0]='';
   A={code:code,i:Math.min(i,it.lines.length-1)};save();render();
 }
-function orderItems(id){const o=D.orders.find(function(x){return x.id===id});if(!o)return [];return o.items.map(function(it){return{code:it.code,boxes:calcItem(it).ord}}).filter(function(x){return x.boxes>0})}
+function orderItems(id){const o=D.orders.find(function(x){return x.id===id});if(!o)return [];return o.items.map(function(it){const c=calcItem(it);return{code:it.code,boxes:c.ord>0?c.ord:c.loaded,src:c.ord>0?'ordered':'loaded'}}).filter(function(x){return x.boxes>0})}
 function text(){
   const o=cur();if(!o)return '';
   const L=['Order/Vehicle: '+(o.no||'-'),'Customer: '+(o.cu||'-'),'Date: '+fmtDate(o.date||todayStr()),''];
@@ -639,15 +643,19 @@ function prod(code){return master.find(function(p){return p[0]===code})}
 function effQ(it){const q=nz(it.q),a=nz(it.a),b=isNaN(q)?0:q,d=isNaN(a)?0:a;return Math.max(0,r2(b+(it.s==='−'?-d:d)))}
 function save(){try{localStorage.setItem(K,JSON.stringify({w:$('vp_w').value,u:$('vp_u').value,n:$('vp_n').value,c:$('vp_c').value,items:items}))}catch(e){}}
 function orders(){return(typeof OL!=='undefined')?OL.weights():[]}
+function orderKg(id){let kg=0;(typeof OL!=='undefined'?OL.items(id):[]).forEach(function(x){const p=prod(x.code);kg+=x.boxes*(p?p[2]:0)});return kg}
 function refresh(){
-  const sel=$('vp_ord'),keep=sel.value;
-  sel.innerHTML='<option value="">— choose an order —</option>'+orders().map(function(o){return '<option value="'+o.id+'">'+esc(o.label)+' ('+mt(o.kg)+' MT)</option>'}).join('');
-  sel.value=keep;
+  const list=orders();
+  $('vp_orders').innerHTML=list.length?list.map(function(o){const n=OL.items(o.id).length;return '<button class="vpord" onclick="VP.fromOrder(\''+o.id+'\')"><b>'+esc(o.label)+'</b><span>'+n+' items · '+mt(orderKg(o.id))+' MT</span></button>'}).join(''):'<div class="muted">No orders yet. Create an order in the Order Loading tab first.</div>';
 }
 function fromOrder(id){
   if(!id||typeof OL==='undefined')return;
-  items=OL.items(id).map(function(x){return{code:x.code,q:String(x.boxes),a:'',s:'+'}});
-  $('vp_ord').value='';draw();sync();
+  const src=OL.items(id),o=orders().find(function(x){return x.id===id});
+  if(!src.length){$('vp_msg').textContent='This order has no quantities yet. Enter the Ordered (or Loaded) boxes in Order Loading first.';return}
+  items=src.map(function(x){return{code:x.code,q:String(x.boxes),a:'',s:'+'}});
+  const fl=src.some(function(x){return x.src==='loaded'});
+  $('vp_msg').textContent='Loaded '+src.length+' items from '+(o?o.label:'the order')+(fl?' (some items use the loaded quantity because no ordered quantity was entered)':'')+'.';
+  draw();sync();
 }
 function resText(it){const p=prod(it.code),w=p?p[2]:0,e=effQ(it);return '= '+e+' boxes · '+mt(e*w)+' MT'}
 function row(it,i){
@@ -709,8 +717,8 @@ function calc(){
     '<div class="pltile"><span>Even split</span><b>'+mt(even)+'</b><span>MT per vehicle</span></div></div>'+
     '<table class="pmtab"><tr><th>Vehicle</th><th>Even split (MT)</th>'+(ck?'<th>Fill to capacity (MT)</th>':'')+'</tr>'+rows+'</table>'+notes;
 }
-function clear(){items=[];['vp_w','vp_n','vp_c','vp_q'].forEach(function(i){$(i).value=''});$('vp_res').innerHTML='';$('vp_ord').value='';draw();sync()}
-try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o){$('vp_w').value=o.w||'';$('vp_u').value=o.u==='KG'?'KG':'MT';$('vp_n').value=o.n||'';$('vp_c').value=o.c||'';if(Array.isArray(o.items))items=o.items.filter(function(x){return x&&x.code})}}catch(e){}
+function clear(){items=[];['vp_w','vp_n','vp_c','vp_q'].forEach(function(i){$(i).value=''});$('vp_res').innerHTML='';$('vp_msg').textContent='';draw();sync()}
+try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o){$('vp_w').value=nz(o.w)>0?o.w:'';$('vp_u').value=o.u==='KG'?'KG':'MT';$('vp_n').value=o.n||'';$('vp_c').value=o.c||'';if(Array.isArray(o.items))items=o.items.filter(function(x){return x&&x.code})}}catch(e){}
 refresh();draw();if(items.length)sync();else calc();
 const tb=document.querySelector('[data-tab=vehicle]');if(tb)tb.addEventListener('click',refresh);
 return{calc:calc,refresh:refresh,fromOrder:fromOrder,clear:clear,rm:rm,setQ:setQ,setA:setA,sign:sign,search:search,add:add,clearItems:clearItems};
@@ -745,13 +753,13 @@ if(standalone){
   window.tab=function(id){document.querySelectorAll('.panel').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('active',x.dataset.tab===id)})};
 }
 var nav=document.querySelector('.tabs'),wrap=document.querySelector('.wrap');
-[['freight','🚚 Freight'],['price','⚖️ Price Match']].forEach(function(t){
+[['freight','Freight'],['price','Price Match']].forEach(function(t){
   var b=document.createElement('button');b.className='tab';b.dataset.tab=t[0];b.textContent=t[1];
   b.onclick=function(){tab(t[0])};nav.appendChild(b);
 });
 
-var fr='<section id="freight" class="panel"><div class="card"><h2 style="margin:0 0 6px">🚚 Freight per Box</h2><p class="muted">Freight per box = (Weight in KG ÷ 1000) × Freight per ton ÷ Total boxes.</p><label>Freight per Ton (₹)</label>'+inp('fc_f','e.g. 2500')+'<label>Weight (KG)</label>'+inp('fc_w','e.g. 4006.89')+'<label>Total Quantity (Boxes)</label>'+inp('fc_q','e.g. 1200')+'<div class="bigres">Freight per box<b id="fc_out">₹ 0.00</b><div class="muted" id="fc_det"></div></div><button class="secondary" style="width:100%;margin-top:12px" id="fc_clr">Clear</button></div></section>';
-var pr='<section id="price" class="panel"><div class="card"><h2 style="margin:0 0 6px">⚖️ Price Match (PO vs Booking)</h2><label>Pieces per box (to convert box ↔ piece)</label>'+inp('pm_ppb','e.g. 24')+'</div>'+side(1,'PO Price','piece')+side(2,'Booking Price','box')+'<div class="card"><label>Tolerance (₹ per piece; differences within this count as a match)</label>'+inp('pm_tol','0.01')+'</div><div id="pm_res" class="card" style="display:none"></div><button class="secondary" style="width:100%" id="pm_clr">Clear</button></section>';
+var fr='<section id="freight" class="panel"><div class="card"><h2 style="margin:0 0 6px">Freight per Box</h2><p class="muted">Freight per box = (Weight in KG ÷ 1000) × Freight per ton ÷ Total boxes.</p><label>Freight per Ton (₹)</label>'+inp('fc_f','e.g. 2500')+'<label>Weight (KG)</label>'+inp('fc_w','e.g. 4006.89')+'<label>Total Quantity (Boxes)</label>'+inp('fc_q','e.g. 1200')+'<div class="bigres">Freight per box<b id="fc_out">₹ 0.00</b><div class="muted" id="fc_det"></div></div><button class="secondary" style="width:100%;margin-top:12px" id="fc_clr">Clear</button></div></section>';
+var pr='<section id="price" class="panel"><div class="card"><h2 style="margin:0 0 6px">Price Match (PO vs Booking)</h2><label>Pieces per box (to convert box ↔ piece)</label>'+inp('pm_ppb','e.g. 24')+'</div>'+side(1,'PO Price','piece')+side(2,'Booking Price','box')+'<div class="card"><label>Tolerance (₹ per piece; differences within this count as a match)</label>'+inp('pm_tol','0.01')+'</div><div id="pm_res" class="card" style="display:none"></div><button class="secondary" style="width:100%" id="pm_clr">Clear</button></section>';
 wrap.insertAdjacentHTML('beforeend',fr+pr);
 if(standalone)tab('freight');
 
@@ -796,4 +804,68 @@ $('pm_clr').onclick=function(){['pm_ppb','pm_p1','pm_t1','pm_p2','pm_t2','pm_tol
 </script>
 
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+<style id="polish">
+:root{--blue:#1d5fa8;--bg:#f3f5f8;--line:#e2e8f0;--green:#15803d;--navy:#0f2a43}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:#1f2937;font-size:14px;line-height:1.45;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Telugu",Arial,sans-serif}
+header{background:linear-gradient(120deg,#0f2a43,#1d4e7e);padding:12px 16px}
+header h1{font-size:18px;font-weight:700;letter-spacing:.2px;color:#fff}
+header p{font-size:11px;opacity:.75;margin-top:3px}
+h1,h2,h3{color:#0f2a43}
+h2{font-size:15px;font-weight:700}
+h3{font-size:14px;font-weight:700}
+.wrap{padding:10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 1px 2px rgba(15,42,67,.06)}
+label{font-size:12px;font-weight:600;color:#475569;margin:10px 0 4px}
+.muted{font-size:12px;color:#64748b}
+button{font-size:13.5px;font-weight:600;border-radius:8px;padding:9px 12px}
+button.secondary{background:#e9eef5;color:#1e3a5f}
+button.red{background:#fdf0ef;color:#b42318}
+input,select{font-size:15px;padding:9px 10px;border:1px solid #d3dbe6;border-radius:8px;color:#1f2937}
+input:focus,select:focus{outline:2px solid #1d5fa8;outline-offset:-1px;border-color:#1d5fa8}
+#tabbar{padding:6px 0;margin:2px 0 8px}
+.tabs{gap:6px}
+.tab{font-size:13px;font-weight:600;padding:9px 13px;background:#e9eef5;color:#334155;border-radius:8px}
+.tab.active{background:var(--blue);color:#fff}
+#calcBtn{width:38px;height:38px;padding:0;font-size:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#0f2a43;border:1.5px solid #c5d0de;box-shadow:none}
+.stat{padding:9px 10px;border-radius:10px}
+.stat small{font-size:11px}
+.stat b{font-size:16px;margin-top:3px}
+.product{border-radius:10px}
+.pname{font-size:14px}
+.code{font-size:11px}
+.mrpbox{background:#f8fafc;border-color:#e2e8f0}
+.mrpbox span{color:#475569;font-size:12px}
+.totalbar{background:#eef5f0;color:#14532d;font-size:12.5px}
+.metabar{background:#f1f5f9;font-size:13px}
+.lx{font-size:15px;min-height:40px}
+.line output{font-size:13px;padding:10px 2px;background:#eef3f9}
+.reportrow{font-size:13px}
+#ol .vk,#scw .vk{height:46px;font-size:20px}
+#ol .vk.vnl,#scw .vk.vnl{font-size:20px}
+#ol .vln{font-size:15px;min-height:40px}
+#ol .vx{height:40px}
+#ol .vtgt{font-size:13px;padding:9px 10px}
+#ol .vtgt b{font-size:15px}
+#ol .vres{font-size:14px}
+#ol .vsum b{font-size:18px}
+#ol .vsum span{font-size:11px}
+#ol .vcard,#ol .vcard.vact{border-width:1px}
+#ol .vcard.vact{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#ol .olst{font-size:13px}
+#scw .olhint,#ol .olhint{font-size:12px}
+#pl .pltile b{font-size:26px}
+#pl .pltile{padding:12px}
+#vp .pltile b{font-size:24px}
+#vp .plres3 .pltile b{font-size:19px}
+.bigres b{font-size:26px}
+.pmst{font-size:15px}
+#calcFloat .display{font-size:26px;min-height:56px}
+#calcFloat .keys button{font-size:18px;height:42px}
+#calcFloat .keys button.eq{font-size:22px}
+#calcFloat{border-radius:14px}
+#vp .vpline input{font-size:16px}
+#vp .vpsign{height:40px}
+#vp .vpres{font-size:13px}
+</style>
 </body></html>
