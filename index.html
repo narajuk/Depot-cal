@@ -73,6 +73,41 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 #pl .pltile.plwarn b{color:#b45309}
 #pl .plnote{margin-top:10px;font-size:13px;color:#536477;line-height:1.7;text-align:center}
 #pl .plerr{margin-top:12px;background:#fdeceb;color:#b42318;border-radius:10px;padding:10px;text-align:center;font-weight:700}
+#ol{--bg:#f4f5f7;--card:#fff;--text:#1b1f24;--muted:#6b7280;--line:#d8dce2;--accent:#1d6fdc;--good:#15803d;--bad:#c2410c;--danger:#dc2626;--sel:#e6f0ff;max-width:560px;margin:0 auto;padding-bottom:340px;touch-action:manipulation;color:var(--text)}
+#ol h2.vt{font-size:18px;margin:4px 0 12px}
+#ol .vcard{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+#ol .vcard.vact{border-color:var(--accent)}
+#ol .vcard h3{font-size:16px;margin:0 0 10px;color:var(--accent)}
+#ol .vtgt{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;font-size:15px}
+#ol .vtgt b{font-size:18px}
+#ol .vrow{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+#ol .vln{flex:1;min-height:44px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--line);border-radius:10px;font-size:18px;font-weight:600;overflow-x:auto;white-space:nowrap}
+#ol .vln:empty::before{content:"Tap a number";color:var(--muted);font-weight:400;font-size:14px}
+#ol .von{background:var(--sel);border-color:var(--accent)!important}
+#ol .vres{min-width:70px;text-align:right;font-weight:700;font-size:16px}
+#ol .vres.verr{color:var(--danger)}
+#ol .vx{width:40px;height:44px;padding:0;border:0;border-radius:10px;background:var(--danger);color:#fff;font-size:18px}
+#ol .vsum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;border-top:1px dashed var(--line);padding-top:10px;margin-top:4px;text-align:center}
+#ol .vsum span{display:block;font-size:12px;color:var(--muted)}
+#ol .vsum b{font-size:22px}
+#ol .vbal.vok b{color:var(--good)}
+#ol .vbal.vneg b{color:var(--bad)}
+#ol .vreset{width:100%;height:44px;padding:0;background:transparent;color:var(--danger);border:1px solid var(--danger);border-radius:10px;font-size:15px}
+#ol .vpad{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:560px;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+#ol .olhint{font-size:13px;color:var(--muted);text-align:center;margin-bottom:6px}
+#ol .vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#ol .vk{height:52px;padding:0;font-size:24px;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+#ol .vk:active{opacity:.6}
+#ol .vk.vop{background:var(--accent);color:#fff;border:0}
+#ol .vk.vbk{background:var(--muted);color:#fff;border:0}
+#ol .vk.vnl{background:var(--good);color:#fff;border:0}
+#ol .olst{margin-top:8px;text-align:center;font-weight:700;font-size:14px}
+#ol .olst.vok{color:var(--good)}
+#ol .olst.olrem{color:var(--accent)}
+#ol .olst.vneg{color:var(--danger)}
+#ol .olhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+#ol .olhead button{flex:0 0 auto;padding:6px 10px;font-size:13px}
+#ol #ol_main{display:none}
 </style></head>
 <body>
 <header><h1>📦 Depot Stock Counting</h1><p>Offline Web App · Line-wise Counting · MRP Value · Calculator · Freight · Price Match</p></header>
@@ -82,6 +117,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <button class="tab" data-tab="calculator" onclick="tab('calculator')">🧮 Calculator</button>
 <button class="tab" data-tab="vehicle" onclick="tab('vehicle')">🚛 Vehicle Loading</button>
 <button class="tab" data-tab="planner" onclick="tab('planner')">📐 Planner</button>
+<button class="tab" data-tab="orderload" onclick="tab('orderload')">📋 Order Loading</button>
 <button class="tab" data-tab="report" onclick="tab('report')">📊 Stock Report</button>
 <button class="tab" data-tab="settings" onclick="tab('settings')">⚙️ Product Settings</button>
 <button class="tab" data-tab="products" onclick="tab('products')">✏️ Add / Edit Products</button>
@@ -141,6 +177,33 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <div id="pl_out"></div>
 <button class="secondary" style="width:100%;margin-top:14px" onclick="PL.clear()">Clear</button>
 </div></div></section>
+<section id="orderload" class="panel"><div id="ol">
+<div class="card">
+<h2 style="margin:0 0 8px">📋 Order Loading</h2>
+<div class="row"><select id="ol_sel" onchange="OL.pick(this.value)"></select><button onclick="OL.newOrder()">+ New Order</button></div>
+<div id="ol_empty" class="muted" style="margin-top:10px">Tap "+ New Order" to start. Add the order's items with the quantity from the order sheet, then count each load with patterns like 65×2+1.</div>
+</div>
+<div id="ol_main">
+<div class="card">
+<label>Order / Vehicle Number</label><input id="ol_no" type="text" autocomplete="off" placeholder="e.g. vehicle number or order number" oninput="OL.meta()">
+<label>Customer (optional)</label><input id="ol_cu" type="text" autocomplete="off" placeholder="e.g. customer name" oninput="OL.meta()">
+</div>
+<div class="card" id="ol_sum"></div>
+<div class="card">
+<strong>Add Item</strong>
+<input id="ol_q" type="text" autocomplete="off" placeholder="Search product, e.g. sunflower 15 tin" style="margin-top:8px" oninput="OL.search()">
+<div id="ol_res"></div>
+</div>
+<div id="ol_items"></div>
+<div class="row" style="margin-top:4px"><button class="secondary" id="ol_copy" onclick="OL.copy()">Copy Summary</button><button class="red" onclick="OL.delOrder()">Delete Order</button></div>
+</div>
+<div class="vpad" id="ol_pad"><div class="olhint" id="ol_hint"></div><div class="vgrid">
+<button class="vk" onclick="OL.key('7')">7</button><button class="vk" onclick="OL.key('8')">8</button><button class="vk" onclick="OL.key('9')">9</button><button class="vk vbk" onclick="OL.key('⌫')">⌫</button>
+<button class="vk" onclick="OL.key('4')">4</button><button class="vk" onclick="OL.key('5')">5</button><button class="vk" onclick="OL.key('6')">6</button><button class="vk vop" onclick="OL.key('×')">×</button>
+<button class="vk" onclick="OL.key('1')">1</button><button class="vk" onclick="OL.key('2')">2</button><button class="vk" onclick="OL.key('3')">3</button><button class="vk vop" onclick="OL.key('+')">+</button>
+<button class="vk" onclick="OL.key('0')">0</button><button class="vk" onclick="OL.key('00')">00</button><button class="vk vop" onclick="OL.key('−')">−</button><button class="vk vnl" onclick="OL.key('↵')">↵</button>
+</div></div>
+</div></section>
 <section id="report" class="panel">
 <div class="card"><div class="row"><h2 style="margin:0;flex:2">Stock Report</h2><button onclick="exportCSV()">Export CSV</button><button class="secondary" onclick="window.print()">Print</button></div><div id="reportContent"></div></div>
 </section>
@@ -397,6 +460,101 @@ function foc(id){last=id}
 function clear(){$('pl_t').value='';$('pl_r').value='';calc()}
 $('pl_t').value=st.t;$('pl_r').value=st.r;calc();
 return{calc,ins,foc,clear};
+})();
+</script>
+<script>
+const OL=(function(){
+const K='orderload';let D={orders:[],cur:null},A=null;
+try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o&&Array.isArray(o.orders)){D=o;if(!D.orders.some(x=>x.id===D.cur))D.cur=D.orders.length?D.orders[0].id:null}}catch(e){}
+function $(i){return document.getElementById(i)}
+function save(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
+function cur(){return D.orders.find(o=>o.id===D.cur)||null}
+function prod(code){return master.find(p=>p[0]===code)}
+function r2(n){return Math.round(n*100)/100}
+function ev(s){
+  s=String(s).replace(/[x×X]/g,'*').replace(/−/g,'-').replace(/\s+/g,'').replace(/[+\-*/.]+$/,'');
+  if(!s)return 0;
+  if(!/^[0-9+\-*/().]+$/.test(s))return NaN;
+  try{const v=Function('"use strict";return ('+s+')')();return isFinite(v)?Math.round(v*100)/100:NaN}catch(e){return NaN}
+}
+function calcItem(it){let loaded=0;it.lines.forEach(l=>{const v=ev(l);if(!isNaN(v))loaded+=v});loaded=r2(loaded);const tv=ev(it.t),ord=isNaN(tv)?0:tv;return{loaded,ord,tv,bal:r2(ord-loaded)}}
+function status(c){if(!(c.ord>0))return{t:'Set the ordered quantity',cls:''};if(c.bal===0)return{t:'✓ Complete',cls:'vok'};if(c.bal>0)return{t:'Remaining '+c.bal,cls:'olrem'};return{t:'Excess '+(-c.bal),cls:'vneg'}}
+function mt(kg){return (kg/1000).toFixed(3)+' MT'}
+function syncTop(){const o=cur();$('ol_no').value=o?o.no:'';$('ol_cu').value=o?o.cu:''}
+function render(){
+  const o=cur();
+  $('ol_sel').innerHTML=D.orders.length?D.orders.map(x=>'<option value="'+x.id+'"'+(x.id===D.cur?' selected':'')+'>'+esc((x.no||'(no number)')+(x.cu?' · '+x.cu:''))+'</option>').join(''):'<option value="">No orders yet</option>';
+  $('ol_empty').style.display=o?'none':'';
+  $('ol_main').style.display=o?'block':'none';
+  $('ol_pad').style.display=(o&&o.items.length)?'':'none';
+  if(!o)return;
+  let to=0,tl=0,wo=0,wl=0;
+  o.items.forEach(it=>{const c=calcItem(it),p=prod(it.code),w=p?p[2]:0;to+=c.ord;tl+=c.loaded;wo+=c.ord*w;wl+=c.loaded*w});
+  const bal=r2(to-tl);
+  $('ol_sum').innerHTML='<div class="vsum"><div><span>Ordered</span><b>'+r2(to)+'</b></div><div><span>Loaded</span><b>'+r2(tl)+'</b></div><div class="vbal '+(bal===0&&to>0?'vok':bal<0?'vneg':'')+'"><span>'+(bal<0?'Excess':'Remaining')+'</span><b>'+Math.abs(bal)+'</b></div></div><div class="muted" style="text-align:center;margin-top:8px">Weight: '+mt(wl)+' loaded of '+mt(wo)+' ordered</div>';
+  $('ol_items').innerHTML=o.items.map(it=>{
+    const p=prod(it.code),c=calcItem(it),st=status(c),w=p?p[2]:0,act=A&&A.code===it.code;
+    const name=p?sn(p[1]):it.code+' (not in product list)';
+    const rows=it.lines.map((l,i)=>{const v=ev(l);return '<div class="vrow"><button class="vx" onclick="OL.clr(\''+it.code+'\','+i+')">✕</button><div class="vln '+(act&&A.i===i?'von':'')+'" onclick="OL.sel(\''+it.code+'\','+i+')">'+esc(l)+'</div><span class="vres '+(isNaN(v)?'verr':'')+'">'+(isNaN(v)?'?':'= '+v)+'</span></div>'}).join('');
+    return '<div class="vcard '+(act?'vact':'')+'"><div class="olhead"><div><b>'+esc(name)+'</b><div class="muted">'+it.code+' · '+w+' kg/box</div></div><button class="red" onclick="OL.rm(\''+it.code+'\')">Remove</button></div>'+
+    '<div class="vtgt '+(act&&A.i<0?'von':'')+'" style="margin-top:10px" onclick="OL.sel(\''+it.code+'\',-1)"><span>🎯 Ordered</span><b>'+(it.t?esc(it.t):'—')+(/[+×−]/.test(it.t)&&!isNaN(c.tv)?' = '+c.tv:'')+'</b></div>'+rows+
+    '<div class="vsum"><div><span>Loaded</span><b>'+c.loaded+'</b></div><div><span>Ordered</span><b>'+c.ord+'</b></div><div class="vbal '+(c.bal===0&&c.ord>0?'vok':c.bal<0?'vneg':'')+'"><span>'+(c.bal<0?'Excess':'Remaining')+'</span><b>'+Math.abs(c.bal)+'</b></div></div>'+
+    '<div class="olst '+st.cls+'">'+st.t+'</div><div class="muted" style="text-align:center">Loaded '+mt(c.loaded*w)+' of '+mt(c.ord*w)+'</div></div>'}).join('');
+  let h='Tap an item\'s Ordered box or a line';
+  if(A){const it=o.items.find(x=>x.code===A.code);if(it){const p=prod(it.code);h=(p?sn(p[1]):it.code)+' ▸ '+(A.i<0?'Ordered':'Line '+(A.i+1))}}
+  $('ol_hint').textContent=h;
+  const el=document.querySelector('#ol .vln.von,#ol .vtgt.von');if(el)el.scrollIntoView({block:'center'});
+}
+function newOrder(){const o={id:Date.now().toString(36),no:'',cu:'',date:todayStr(),items:[]};D.orders.unshift(o);D.cur=o.id;A=null;save();syncTop();render();$('ol_no').focus()}
+function pick(id){D.cur=id;A=null;save();syncTop();$('ol_q').value='';$('ol_res').innerHTML='';render()}
+function meta(){const o=cur();if(!o)return;o.no=$('ol_no').value;o.cu=$('ol_cu').value;save();const op=$('ol_sel').options[$('ol_sel').selectedIndex];if(op)op.textContent=(o.no||'(no number)')+(o.cu?' · '+o.cu:'')}
+function delOrder(){const o=cur();if(!o)return;if(!confirm('Delete this order and its counts?'))return;D.orders=D.orders.filter(x=>x.id!==o.id);D.cur=D.orders.length?D.orders[0].id:null;A=null;save();syncTop();render()}
+function search(){
+  const q=$('ol_q').value.toUpperCase().split(/\s+/).filter(Boolean),o=cur();
+  if(!q.length||!o){$('ol_res').innerHTML='';return}
+  const have=new Set(o.items.map(i=>i.code));
+  const f=master.filter(p=>!have.has(p[0])&&q.every(t=>(p[0]+' '+p[1].toUpperCase()+' '+sn(p[1])).includes(t))).slice(0,10);
+  $('ol_res').innerHTML=f.length?f.map(p=>'<div class="reportrow"><span><b>'+p[0]+'</b> · '+esc(sn(p[1]))+'<br><small>'+p[2].toFixed(3)+' kg/box</small></span><button onclick="OL.add(\''+p[0]+'\')">Add</button></div>').join(''):'<p class="muted">No matching product</p>';
+}
+function add(code){const o=cur();if(!o||o.items.some(i=>i.code===code))return;o.items.push({code:code,t:'',lines:['']});A={code:code,i:-1};$('ol_q').value='';$('ol_res').innerHTML='';save();render()}
+function rm(code){const o=cur();if(!o)return;if(!confirm('Remove this item and its counts?'))return;o.items=o.items.filter(i=>i.code!==code);if(A&&A.code===code)A=null;save();render()}
+function sel(code,i){A={code:code,i:i};render()}
+function key(k){
+  const o=cur();if(!o||!A)return;
+  const it=o.items.find(x=>x.code===A.code);if(!it)return;
+  let v=A.i<0?it.t:it.lines[A.i];
+  if(k==='↵'){
+    if(A.i<0){A.i=0}else{if(!v)return;it.lines.splice(A.i+1,0,'');A.i++}
+    save();render();return}
+  if(k==='⌫')v=v.slice(0,-1);
+  else if(k==='+'||k==='×'||k==='−'){if(!v&&k!=='−')return;v=/[+×−]$/.test(v)?v.slice(0,-1)+k:v+k}
+  else v+=k;
+  if(A.i<0)it.t=v;else it.lines[A.i]=v;
+  save();render();
+}
+function clr(code,i){
+  const o=cur();if(!o)return;const it=o.items.find(x=>x.code===code);if(!it)return;
+  if(it.lines.length>1)it.lines.splice(i,1);else it.lines[0]='';
+  A={code:code,i:Math.min(i,it.lines.length-1)};save();render();
+}
+function text(){
+  const o=cur();if(!o)return '';
+  const L=['Order/Vehicle: '+(o.no||'-'),'Customer: '+(o.cu||'-'),'Date: '+fmtDate(o.date||todayStr()),''];
+  let to=0,tl=0,wo=0,wl=0;
+  o.items.forEach((it,n)=>{const c=calcItem(it),p=prod(it.code),w=p?p[2]:0;to+=c.ord;tl+=c.loaded;wo+=c.ord*w;wl+=c.loaded*w;
+    L.push((n+1)+'. '+(p?sn(p[1]):it.code)+' ('+it.code+'): Ordered '+c.ord+', Loaded '+c.loaded+(c.bal>0?', Remaining '+c.bal:c.bal<0?', Excess '+(-c.bal):', Complete')+'')});
+  const b=r2(to-tl);
+  L.push('','Total: Ordered '+r2(to)+', Loaded '+r2(tl)+', '+(b<0?'Excess ':'Remaining ')+Math.abs(b),'Weight: '+mt(wl)+' of '+mt(wo));
+  return L.join('\n');
+}
+function fb(t,done){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}
+function copy(){
+  const t=text();if(!t)return;
+  const b=$('ol_copy'),orig=b.textContent,done=function(){b.textContent='Copied ✓';setTimeout(function(){b.textContent=orig},1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fb(t,done)})}else fb(t,done);
+}
+syncTop();render();
+return{newOrder:newOrder,pick:pick,meta:meta,delOrder:delOrder,search:search,add:add,rm:rm,sel:sel,key:key,clr:clr,copy:copy,text:text};
 })();
 </script>
 <!-- ===== ADD-ON: Freight + Price Match tabs (paste just before </body>) ===== -->
