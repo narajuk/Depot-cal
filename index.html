@@ -148,6 +148,41 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 #vp .plres3 .pltile b{display:block;font-size:22px;color:#1769aa;margin:4px 0}
 #vp .plres3 .pltile.vpveh{background:#e3f6e9}
 #vp .plres3 .pltile.vpveh b{color:#157f3b}
+#vp .vpvehs{margin-top:10px}
+#vp .vpv{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+#vp .vpv input:first-child{flex:1;min-width:0}
+#vp .vpv input:nth-child(2){flex:0 0 78px;text-align:center}
+#vp .vpbtns{display:flex;gap:8px;margin:8px 0 4px}
+#vp .vpbtns button{flex:1}
+#vp .vpcells{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#vp .vpcell{flex:1 1 92px;min-width:92px}
+#vp .vplab{display:block;font-size:11px;font-weight:600;color:#475569;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vp .vpcell input{width:100%;text-align:center;font-weight:700;padding:8px 4px}
+#vp .vpcell input.vprem{background:#f1f5f9;color:#334155}
+#vp .vpcell input.vpbad{background:#fdeceb;color:#b42318;border-color:#f3b4af}
+#vp .vpw{display:block;font-size:11px;color:#64748b;margin-top:3px;text-align:center}
+#vp .vpok{color:#15803d;font-weight:600}
+#vp .vpbadtxt{color:#b42318;font-weight:600}
+#vp .vpchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+#vp .vpchip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;background:#e8f2fe;color:#17324b;border:1px solid #bcd3ee;border-radius:10px;font-weight:600;text-align:left;font-size:13px}
+#vp .vpchip span{font-size:11px;font-weight:600;color:#1d5fa8}
+#vp .vpchip.vpdone{background:#e3f6e9;border-color:#a7d9b8;color:#14532d}
+#vp .vpchip.vpdone span{color:#15803d}
+#vp .vpchip.vpover{background:#fdeceb;border-color:#f3b4af;color:#7f1d1d}
+#vp .vpchip.vpover span{color:#b42318}
+#vp .vptabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+#vp .vptab{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;background:#e9eef5;color:#334155;border-radius:8px;font-size:12.5px}
+#vp .vptab span{font-size:10.5px;font-weight:500;opacity:.85}
+#vp .vptab.on{background:#1d5fa8;color:#fff}
+#vp .vptab.vpplus{justify-content:center;font-size:18px;padding:6px 14px}
+#vp .vpln{border-top:1px solid #e2e8f0;padding:10px 0}
+#vp .vplh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#vp .vpxs{width:32px;height:32px;font-size:15px}
+#vp .vplr{display:flex;align-items:center;gap:6px;margin-top:6px}
+#vp .vplr input{flex:0 0 96px;text-align:center;font-weight:700}
+#vp .vplw{flex:1;font-weight:700;color:#15803d;font-size:14px}
+#vp .vpmini{padding:7px 10px;font-size:12px}
+
 </style></head>
 <body>
 <header><h1>Depot Stock Counting</h1><p>Stock counting · Order loading · Vehicle planning · Freight · Price match</p></header>
@@ -198,7 +233,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <section id="vehicle" class="panel"><div id="vp">
 <div class="card">
 <h2 style="margin:0 0 6px">Vehicle Loading · Weight Plan</h2>
-<p class="muted">Bring in the items of an order, or add items yourself. It works out the total boxes, tons and how many vehicles are needed. The bracket next to each quantity adds (+) or removes (−) boxes, for example 650 (+50) = 700.</p>
+<p class="muted">Bring in the items of an order, or add items yourself. The bracket next to each quantity adds (+) or removes (−) boxes, for example 650 (+50) = 700. Then split the items across vehicles below.</p>
 <label>Load items from an order</label>
 <div id="vp_orders"></div>
 <div id="vp_msg" class="muted" style="margin-top:6px"></div>
@@ -207,7 +242,9 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <div id="vp_res"></div>
 </div>
 <div id="vp_items"></div>
+<div id="vp_alloc"></div>
 <div class="card">
+<strong>Quick Estimate</strong>
 <label>Total Order Weight <span id="vp_auto" class="muted"></span></label>
 <div class="row"><input id="vp_w" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 10" oninput="VP.calc()"><select id="vp_u" onchange="VP.calc()" style="flex:0 0 90px"><option value="MT">MT</option><option value="KG">KG</option></select></div>
 <label>Capacity per Vehicle in MT</label>
@@ -634,14 +671,14 @@ return{sel:sel,key:key,sync:sync};
 </script>
 <script>
 const VP=(function(){
-const K='vplan';let items=[];
+const K='vplan';let items=[],vehs=[{n:'Vehicle 1',c:'',lines:[]},{n:'Vehicle 2',c:'',lines:[]}],act=0;
 function $(i){return document.getElementById(i)}
 function nz(v){v=String(v).replace(/,/g,'.').replace(/[^0-9.]/g,'');const p=v.split('.');if(p.length>2)v=p[0]+'.'+p.slice(1).join('');return parseFloat(v)}
 function r2(n){return Math.round(n*100)/100}
 function mt(kg){return (kg/1000).toFixed(3)}
 function prod(code){return master.find(function(p){return p[0]===code})}
 function effQ(it){const q=nz(it.q),a=nz(it.a),b=isNaN(q)?0:q,d=isNaN(a)?0:a;return Math.max(0,r2(b+(it.s==='−'?-d:d)))}
-function save(){try{localStorage.setItem(K,JSON.stringify({w:$('vp_w').value,u:$('vp_u').value,n:$('vp_n').value,c:$('vp_c').value,items:items}))}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify({w:$('vp_w').value,u:$('vp_u').value,n:$('vp_n').value,c:$('vp_c').value,items:items,vehs:vehs}))}catch(e){}}
 function orders(){return(typeof OL!=='undefined')?OL.weights():[]}
 function orderKg(id){let kg=0;(typeof OL!=='undefined'?OL.items(id):[]).forEach(function(x){const p=prod(x.code);kg+=x.boxes*(p?p[2]:0)});return kg}
 function refresh(){
@@ -652,7 +689,7 @@ function fromOrder(id){
   if(!id||typeof OL==='undefined')return;
   const src=OL.items(id),o=orders().find(function(x){return x.id===id});
   if(!src.length){$('vp_msg').textContent='This order has no quantities yet. Enter the Ordered (or Loaded) boxes in Order Loading first.';return}
-  items=src.map(function(x){return{code:x.code,q:String(x.boxes),a:'',s:'+'}});
+  items=src.map(function(x){return{code:x.code,q:String(x.boxes),a:'',s:'+'}});vehs.forEach(function(v){v.lines=[]});
   const fl=src.some(function(x){return x.src==='loaded'});
   $('vp_msg').textContent='Loaded '+src.length+' items from '+(o?o.label:'the order')+(fl?' (some items use the loaded quantity because no ordered quantity was entered)':'')+'.';
   draw();sync();
@@ -666,13 +703,110 @@ function row(it,i){
 }
 function draw(){
   $('vp_items').innerHTML=items.length?'<div class="card"><strong>Items ('+items.length+')</strong>'+items.map(row).join('')+'<button class="secondary" style="width:100%;margin-top:10px" onclick="VP.clearItems()">Remove all items</button></div>':'';
+  drawAlloc();
+}
+function capOf(k){const c=nz(vehs[k].c);if(c>0)return c*1000;const g=nz($('vp_c').value);return g>0?g*1000:0}
+function used(){const u={};vehs.forEach(function(v){v.lines.forEach(function(l){const q=nz(l.q);u[l.code]=(u[l.code]||0)+(isNaN(q)?0:q)})});return u}
+function vtot(v){let b=0,kg=0;v.lines.forEach(function(l){const q=nz(l.q),p=prod(l.code),x=isNaN(q)?0:q;b+=x;kg+=x*(p?p[2]:0)});return{b:r2(b),kg:kg}}
+function drawAlloc(){
+  const box=$('vp_alloc');
+  if(!items.length){box.innerHTML='';return}
+  if(act>=vehs.length)act=0;
+  const v=vehs[act];
+  let h='<div class="card"><strong>Vehicle Allocation</strong><p class="muted" style="margin:4px 0 8px">Pick a vehicle, then tap an item to add it to that vehicle and enter the boxes. Tap the same item again to add another line.</p>';
+  h+='<div class="vpchips">'+items.map(function(it,i){const p=prod(it.code);return '<button class="vpchip" id="vpch_'+i+'" onclick="VP.addLine(\''+it.code+'\')"><b>'+esc(p?sn(p[1]):it.code)+'</b><span id="vpcb_'+i+'"></span></button>'}).join('')+'</div>';
+  h+='<div class="vptabs">'+vehs.map(function(x,k){return '<button class="vptab'+(k===act?' on':'')+'" id="vptb_'+k+'" onclick="VP.selVeh('+k+')"><b>'+esc(x.n||('Vehicle '+(k+1)))+'</b><span id="vptw_'+k+'"></span></button>'}).join('')+'<button class="vptab vpplus" onclick="VP.addVeh()">+</button></div>';
+  h+='<div class="vpv"><input id="vpvn" type="text" autocomplete="off" value="'+esc(v.n)+'" placeholder="Vehicle name or number" oninput="VP.vname(this.value)"><input id="vpvc" type="text" inputmode="decimal" autocomplete="off" value="'+esc(v.c)+'" placeholder="MT" oninput="VP.vcap(this.value)">'+(vehs.length>1?'<button class="vpx" onclick="VP.rmVeh()">✕</button>':'')+'</div>';
+  h+='<div id="vp_lines"></div><div class="vpbtns"><button onclick="VP.auto()">Auto-fill by capacity</button></div><div id="vp_amsg" class="muted"></div><div id="vp_vt"></div></div>';
+  box.innerHTML=h;drawLines();calcAlloc();
+}
+function drawLines(){
+  const v=vehs[act],el=$('vp_lines');if(!el)return;
+  if(!v.lines.length){el.innerHTML='<div class="muted" style="margin:10px 0">Nothing in this vehicle yet. Tap an item above.</div>';return}
+  el.innerHTML=v.lines.map(function(l,j){
+    const p=prod(l.code),name=p?sn(p[1]):l.code;
+    return '<div class="vpln"><div class="vplh"><b>'+esc(name)+'</b><button class="vpx vpxs" onclick="VP.rmLine('+j+')">✕</button></div><div class="vplr"><input id="vpl_'+j+'" type="text" inputmode="numeric" autocomplete="off" placeholder="Boxes" value="'+esc(l.q)+'" oninput="VP.setLine('+j+',this.value)"><span class="vplw" id="vplw_'+j+'"></span><button class="secondary vpmini" onclick="VP.rest('+j+')">Rest</button><button class="secondary vpmini" id="vplf_'+j+'" onclick="VP.fit('+j+')">Fit</button></div><div class="muted" id="vplb_'+j+'"></div></div>';
+  }).join('');
+}
+function calcAlloc(){
+  if(!items.length||!$('vp_vt'))return;
+  const u=used();
+  items.forEach(function(it,i){
+    const bal=r2(effQ(it)-(u[it.code]||0)),sp=$('vpcb_'+i),ch=$('vpch_'+i);
+    if(sp)sp.textContent=bal===0?'✓ done':(bal>0?'Balance '+bal:'Over by '+(-bal));
+    if(ch){ch.classList.toggle('vpdone',bal===0&&effQ(it)>0);ch.classList.toggle('vpover',bal<0)}
+  });
+  vehs.forEach(function(x,k){const e=$('vptw_'+k),t=vtot(x);if(e)e.textContent=t.b+' boxes · '+mt(t.kg)+' MT'});
+  const cap=capOf(act);
+  vehs[act].lines.forEach(function(l,j){
+    const q=nz(l.q),p=prod(l.code),w=p?p[2]:0,x=isNaN(q)?0:q,it=items.find(function(i){return i.code===l.code});
+    const a=$('vplw_'+j);if(a)a.textContent=mt(x*w)+' MT';
+    const b=$('vplb_'+j);if(b&&it){const bal=r2(effQ(it)-(u[l.code]||0));b.textContent='Item balance: '+bal+' of '+effQ(it)+' boxes'}
+    const f=$('vplf_'+j);if(f)f.style.display=(cap>0&&w>0)?'':'none';
+  });
+  let rows='',remB=0,remKg=0,overB=0;
+  items.forEach(function(it){
+    const p=prod(it.code),w=p?p[2]:0,ord=effQ(it),ld=r2(u[it.code]||0),bal=r2(ord-ld);
+    if(bal>0){remB+=bal;remKg+=bal*w}else if(bal<0)overB+=-bal;
+    rows+='<tr><td>'+esc(p?sn(p[1]):it.code)+'</td><td>'+ord+'</td><td>'+ld+'</td><td>'+(bal===0?'<span class="vpok">✓</span>':bal>0?'<b>'+bal+'</b>':'<span class="vpbadtxt">'+bal+'</span>')+'</td></tr>';
+  });
+  rows+='<tr class="vptot"><td>Total balance</td><td></td><td></td><td>'+r2(remB)+'</td></tr>';
+  let vr='';
+  vehs.forEach(function(x,k){
+    const t=vtot(x),c=capOf(k);let cs='—';
+    if(c>0)cs=t.kg<=c+1e-6?'<span class="vpok">'+Math.round(t.kg/c*100)+'% · '+mt(c-t.kg)+' left</span>':'<span class="vpbadtxt">Over by '+mt(t.kg-c)+' MT</span>';
+    vr+='<tr><td>'+esc(x.n||('Vehicle '+(k+1)))+'</td><td>'+t.b+'</td><td>'+mt(t.kg)+'</td><td>'+cs+'</td></tr>';
+  });
+  $('vp_vt').innerHTML='<table class="pmtab" style="margin-top:14px"><tr><th>Item</th><th>Ordered</th><th>Loaded</th><th>Balance</th></tr>'+rows+'</table>'+
+    '<div class="plnote">Still to load: <b>'+r2(remB)+' boxes · '+mt(remKg)+' MT</b>'+(overB>0?' · <span class="vpbadtxt">'+r2(overB)+' boxes over the order</span>':'')+'</div>'+
+    '<table class="pmtab" style="margin-top:10px"><tr><th>Vehicle</th><th>Boxes</th><th>Weight (MT)</th><th>Capacity</th></tr>'+vr+'</table>';
+}
+function addLine(code){
+  vehs[act].lines.push({code:code,q:''});drawLines();calcAlloc();save();
+  const el=$('vpl_'+(vehs[act].lines.length-1));if(el){el.focus();el.scrollIntoView({block:'center'})}
+}
+function rmLine(j){vehs[act].lines.splice(j,1);drawLines();calcAlloc();save()}
+function setLine(j,v){vehs[act].lines[j].q=v;calcAlloc();save()}
+function rest(j){
+  const l=vehs[act].lines[j],cur=nz(l.q)||0,it=items.find(function(i){return i.code===l.code});if(!it)return;
+  const u=used();l.q=String(Math.max(0,r2(effQ(it)-((u[l.code]||0)-cur))));$('vpl_'+j).value=l.q;calcAlloc();save();
+}
+function fit(j){
+  const v=vehs[act],l=v.lines[j],p=prod(l.code),w=p?p[2]:0,cap=capOf(act);if(!(cap>0&&w>0))return;
+  const cur=nz(l.q)||0,t=vtot(v),space=cap-(t.kg-cur*w);let q=Math.max(0,Math.floor(space/w+1e-9));
+  const it=items.find(function(i){return i.code===l.code}),u=used();
+  if(it)q=Math.min(q,Math.max(0,r2(effQ(it)-((u[l.code]||0)-cur))));
+  l.q=String(q);$('vpl_'+j).value=l.q;calcAlloc();save();
+}
+function selVeh(k){act=k;drawAlloc()}
+function vname(val){vehs[act].n=val;const b=document.querySelector('#vptb_'+act+' b');if(b)b.textContent=val||('Vehicle '+(act+1));calcAlloc();save()}
+function vcap(val){vehs[act].c=val;calcAlloc();save()}
+function addVeh(){if(vehs.length>=12)return;vehs.push({n:'Vehicle '+(vehs.length+1),c:'',lines:[]});act=vehs.length-1;drawAlloc();save()}
+function rmVeh(){
+  if(vehs.length<2)return;
+  if(vehs[act].lines.length&&!confirm('Remove this vehicle and its lines?'))return;
+  vehs.splice(act,1);act=Math.max(0,act-1);drawAlloc();save();
+}
+function auto(){
+  const msg=$('vp_amsg');let any=false;vehs.forEach(function(v,k){if(capOf(k)>0)any=true});
+  if(!any){msg.textContent='Enter the capacity (MT) for the vehicles first.';return}
+  vehs.forEach(function(v){v.lines=[]});const wt=vehs.map(function(){return 0});
+  items.forEach(function(it){
+    const p=prod(it.code),w=p?p[2]:0;let r=effQ(it);
+    for(let k=0;k<vehs.length&&r>0;k++){
+      const cap=capOf(k);let put;
+      if(!(cap>0)||!(w>0))put=r;else put=Math.min(r,Math.max(0,Math.floor((cap-wt[k])/w+1e-9)));
+      if(put>0){vehs[k].lines.push({code:it.code,q:String(put)});wt[k]+=put*w;r=r2(r-put)}
+    }
+  });
+  drawAlloc();$('vp_amsg').textContent='Filled by capacity. Anything that did not fit shows as balance. You can change any number.';save();
 }
 function upd(i){const el=$('vpres_'+i);if(el)el.textContent=resText(items[i]);sync()}
 function setQ(i,v){items[i].q=v;upd(i)}
 function setA(i,v){items[i].a=v;upd(i)}
 function sign(i){items[i].s=items[i].s==='−'?'+':'−';const b=$('vps_'+i);if(b)b.textContent=items[i].s;upd(i)}
-function rm(i){items.splice(i,1);draw();sync()}
-function clearItems(){if(items.length&&!confirm('Remove all items?'))return;items=[];draw();sync()}
+function rm(i){const c=items[i].code;items.splice(i,1);vehs.forEach(function(v){v.lines=v.lines.filter(function(l){return l.code!==c})});draw();sync()}
+function clearItems(){if(items.length&&!confirm('Remove all items?'))return;items=[];vehs.forEach(function(v){v.lines=[]});draw();sync()}
 function search(){
   const q=$('vp_q').value.toUpperCase().split(/\s+/).filter(Boolean);
   if(!q.length){$('vp_res').innerHTML='';return}
@@ -692,11 +826,11 @@ function sync(){
   calc();
 }
 function calc(){
-  save();
+  save();calcAlloc();
   const out=$('vp_out'),w=nz($('vp_w').value),tk=isNaN(w)?NaN:($('vp_u').value==='MT'?w*1000:w);
   let n=Math.floor(nz($('vp_n').value));const cap=nz($('vp_c').value),ck=cap>0?cap*1000:0;
   if(!(tk>0)){out.innerHTML='';return}
-  if(!(n>0)&&!ck){out.innerHTML='<div class="plnote">Total weight: <b>'+mt(tk)+' MT</b></div><div class="plerr">Enter the capacity per vehicle (or the number of vehicles) to plan the vehicles</div>';return}
+  if(!(n>0)&&!ck){out.innerHTML='<div class="plnote">Total weight: <b>'+mt(tk)+' MT</b></div><div class="plerr">Enter the capacity per vehicle (or the number of vehicles) to estimate the vehicles</div>';return}
   const byCap=ck?Math.ceil(tk/ck-1e-9):0;
   if(!(n>0))n=byCap;
   if(n>200){out.innerHTML='<div class="plerr">Too many vehicles. Check the capacity.</div>';return}
@@ -717,13 +851,14 @@ function calc(){
     '<div class="pltile"><span>Even split</span><b>'+mt(even)+'</b><span>MT per vehicle</span></div></div>'+
     '<table class="pmtab"><tr><th>Vehicle</th><th>Even split (MT)</th>'+(ck?'<th>Fill to capacity (MT)</th>':'')+'</tr>'+rows+'</table>'+notes;
 }
-function clear(){items=[];['vp_w','vp_n','vp_c','vp_q'].forEach(function(i){$(i).value=''});$('vp_res').innerHTML='';$('vp_msg').textContent='';draw();sync()}
-try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o){$('vp_w').value=nz(o.w)>0?o.w:'';$('vp_u').value=o.u==='KG'?'KG':'MT';$('vp_n').value=o.n||'';$('vp_c').value=o.c||'';if(Array.isArray(o.items))items=o.items.filter(function(x){return x&&x.code})}}catch(e){}
+function clear(){items=[];act=0;vehs=[{n:'Vehicle 1',c:'',lines:[]},{n:'Vehicle 2',c:'',lines:[]}];['vp_w','vp_n','vp_c','vp_q'].forEach(function(i){$(i).value=''});$('vp_res').innerHTML='';$('vp_msg').textContent='';draw();sync()}
+try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o){$('vp_w').value=nz(o.w)>0?o.w:'';$('vp_u').value=o.u==='KG'?'KG':'MT';$('vp_n').value=o.n||'';$('vp_c').value=o.c||'';if(Array.isArray(o.items))items=o.items.filter(function(x){return x&&x.code});if(Array.isArray(o.vehs)&&o.vehs.length)vehs=o.vehs.map(function(x){return{n:String((x&&x.n)||''),c:String((x&&x.c)||''),lines:Array.isArray(x&&x.lines)?x.lines.filter(function(l){return l&&l.code}).map(function(l){return{code:l.code,q:String(l.q||'')}}):[]}});vehs.forEach(function(v,k){if(!v.lines.length&&k<vehs.length-1)items.forEach(function(it){if(Array.isArray(it.al)){const a=nz(it.al[k]);if(a>0)v.lines.push({code:it.code,q:String(a)})}})});items.forEach(function(it){delete it.al})}}catch(e){}
 refresh();draw();if(items.length)sync();else calc();
 const tb=document.querySelector('[data-tab=vehicle]');if(tb)tb.addEventListener('click',refresh);
-return{calc:calc,refresh:refresh,fromOrder:fromOrder,clear:clear,rm:rm,setQ:setQ,setA:setA,sign:sign,search:search,add:add,clearItems:clearItems};
+return{calc:calc,refresh:refresh,fromOrder:fromOrder,clear:clear,rm:rm,setQ:setQ,setA:setA,sign:sign,search:search,add:add,clearItems:clearItems,vname:vname,vcap:vcap,addVeh:addVeh,rmVeh:rmVeh,auto:auto,addLine:addLine,rmLine:rmLine,setLine:setLine,rest:rest,fit:fit,selVeh:selVeh};
 })();
 </script>
+
 
 
 <!-- ===== ADD-ON: Freight + Price Match tabs (paste just before </body>) ===== -->
