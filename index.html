@@ -205,14 +205,18 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 #ol .qabtn button{flex:1}
 
 #tn .tn-hero{background:linear-gradient(120deg,#0f2a43,#1d4e7e);color:#fff;border-radius:12px;padding:14px;margin-bottom:10px}
-#tn .tn-hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-#tn .tn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:rgba(255,255,255,.08);border-radius:10px;padding:10px}
+#tn .tn-hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+#tn .tn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:rgba(255,255,255,.08);border-radius:10px;padding:10px}
+@media(max-width:560px){#tn .tn-grid{grid-template-columns:1fr 1fr}}
 #tn .tn-grid small{display:block;font-size:10.5px;opacity:.8;text-transform:uppercase;letter-spacing:.4px}
-#tn .tn-grid b{display:block;font-size:22px;margin-top:2px}
+#tn .tn-grid b{display:block;font-size:20px;margin-top:2px}
+#tn .tn-cust-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:8px 0 10px;align-items:center}
+#tn .tn-ctab{flex:0 0 auto;padding:8px 12px;border-radius:8px;background:#e9eef5;color:#334155;font-size:12.5px;font-weight:700}
+#tn .tn-ctab.on{background:var(--blue);color:#fff}
 #tn .tn-groups{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:8px 0 10px}
-#tn .tn-gbtn{flex:0 0 auto;padding:8px 13px;border-radius:8px;background:#e9eef5;color:#334155;font-size:12.5px;font-weight:700}
-#tn .tn-gbtn.on{background:var(--blue);color:#fff}
-#tn .tn-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+#tn .tn-gbtn{flex:0 0 auto;padding:7px 12px;border-radius:8px;background:#e9eef5;color:#334155;font-size:12px;font-weight:700}
+#tn .tn-gbtn.on{background:#0f2a43;color:#fff}
+#tn .tn-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
 #tn .tn-card{border:1px solid #d9e3ef;border-radius:10px;padding:10px;background:#f8fafc;cursor:pointer;text-align:left;color:#1f2937;display:flex;flex-direction:column;justify-content:space-between}
 #tn .tn-card.added{border-color:#15803d;background:#eef8f1}
 #tn .tn-card-top{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px}
@@ -222,9 +226,16 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 #tn .tn-wt{font-size:11px;color:#475569;font-weight:600}
 #tn .tn-row{border-top:1px solid #e2e8f0;padding:10px 0}
 #tn .tn-row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
-#tn .tn-row-ctl{display:flex;align-items:center;gap:8px}
+#tn .tn-row-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #tn .tn-qty{width:95px;text-align:center;font-weight:700;font-size:16px;padding:8px}
-#tn .tn-mt{flex:1;text-align:right;font-size:15px;font-weight:700;color:#15803d}
+#tn .tn-mt{flex:1;min-width:90px;text-align:right;font-size:14px;font-weight:700;color:#15803d}
+#tn .tn-veh-card{border:1px solid #cbd5e1;border-radius:10px;padding:11px;margin-top:10px;background:#f8fafc}
+#tn .tn-veh-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+#tn .tn-veh-sum{font-size:12.5px;font-weight:700;color:#0f2a43;background:#e8f2fe;padding:6px 10px;border-radius:8px;margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#tn .tn-veh-sum.over{background:#fdeceb;color:#b42318}
+#tn .tn-veh-sum.ok{background:#e3f6e9;color:#157f3b}
+#tn .tn-vitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #cbd5e1;font-size:13px}
+#tn .tn-vitem input{width:84px;text-align:center;font-weight:700;padding:6px}
 </style></head>
 <body>
 <header><h1>Depot Stock Counting</h1><p>Stock counting · Order loading · Vehicle planning · Tonnage · Freight · Price match</p></header>
@@ -280,22 +291,53 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <section id="tonnage" class="panel"><div id="tn">
 <div class="tn-hero">
 <div class="tn-hero-top">
-<div><div style="font-size:17px;font-weight:700">Tonnage Calculator</div><div style="font-size:11px;opacity:.8">Metric Tons (MT) Load Calculator</div></div>
-<div style="display:flex;gap:6px"><button class="green" id="tn_copy" onclick="TN.copy()">Copy</button><button class="secondary" onclick="TN.clear()">Clear</button></div>
+<div><div style="font-size:17px;font-weight:700">Tonnage & Vehicle Planner</div><div style="font-size:11px;opacity:.82">Customer / Location · Multiple Vehicles · Metric Tons (MT)</div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button class="green" id="tn_copy" onclick="TN.copy()">Copy Plan</button>
+<button class="secondary" onclick="TN.newCust()">+ Customer</button>
+<button class="red" onclick="TN.clearCust()">Clear</button>
+</div>
 </div>
 <div class="tn-grid">
-<div><small>Total Metric Tons</small><b id="tn_tot_mt">0.000 MT</b></div>
-<div><small>Total Boxes</small><b id="tn_tot_bx">0</b></div>
+<div><small>Customer Total MT</small><b id="tn_tot_mt">0.000 MT</b></div>
+<div><small>Customer Boxes</small><b id="tn_tot_bx">0</b></div>
+<div><small>All Customers MT</small><b id="tn_all_mt">0.000 MT</b></div>
 </div>
 </div>
+
 <div class="card">
-<strong>1. Select Group & Tap Item</strong>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<strong>Customer / Location Tabs</strong>
+<span class="muted" id="tn_cust_cnt"></span>
+</div>
+<div class="tn-cust-bar" id="tn_cust_tabs"></div>
+<div class="row">
+<div><label>Customer / Location Name</label><input id="tn_cname" type="text" placeholder="e.g. BANDA MAILRAM / KANDLAKOYA / PUDUR" oninput="TN.setCustMeta()"></div>
+<div><label>PO / Reference (optional)</label><input id="tn_cpo" type="text" placeholder="e.g. P6512625" oninput="TN.setCustMeta()"></div>
+</div>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<strong>1. Vehicles for This Customer</strong>
+<button class="green" onclick="TN.addVeh()">+ Add Vehicle</button>
+</div>
+<p class="muted" style="margin:4px 0 8px">ఒకే కస్టమర్‌కు 1, 2 లేదా 3 వెహికల్స్ యాడ్ చేసుకోవచ్చు. ప్రతి వెహికల్ నెంబర్ మరియు కెపాసిటీ (MT) వేసి ప్లాన్ చేయండి.</p>
+<div id="tn_vehs"></div>
+</div>
+
+<div class="card">
+<strong>2. Select Group & Tap Item to Add</strong>
 <input id="tn_q" type="text" autocomplete="off" placeholder="Search code (e.g. 0008) or name..." style="margin-top:8px" oninput="TN.renderItems()">
 <div class="tn-groups" id="tn_groups"></div>
 <div class="tn-items" id="tn_items"></div>
 </div>
+
 <div class="card">
-<div style="display:flex;justify-content:space-between;align-items:center"><strong>2. Added Items & Quantity</strong><span class="muted" id="tn_cnt">0 items</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<strong>3. Customer Items & Vehicle Allocation</strong>
+<span class="muted" id="tn_cnt">0 items</span>
+</div>
 <div id="tn_list" style="margin-top:8px"></div>
 </div>
 </div></section>
@@ -535,21 +577,190 @@ picker();renderSelected();summary();
 </script>
 <script>
 const TN=(function(){
-const K='tonnage_tab_v1',GROUPS=['ALL','PM','GN','MUS','SF','RB','KRUPA'];
-let grp='ALL',rows=[];
-try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s&&Array.isArray(s.rows))rows=s.rows}catch(e){}
+const K='tonnage_tab_v2',GROUPS=['ALL','PM','GN','MUS','SF','RB','KRUPA'];
+let grp='ALL';
+function makeCust(name,po){
+  return {
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    name:name||'Customer 1',
+    po:po||'',
+    rows:[],
+    vehicles:[{id:Date.now().toString(36)+'v1',num:'',cap:''}]
+  };
+}
+let D={customers:[makeCust('BANDA MAILRAM','P6512625')],cur:null};
+D.cur=D.customers[0].id;
+try{
+  const s=JSON.parse(localStorage.getItem(K)||'null');
+  if(s&&Array.isArray(s.customers)&&s.customers.length){
+    D=s;
+    if(!D.customers.some(c=>c.id===D.cur))D.cur=D.customers[0].id;
+  }else{
+    const old=JSON.parse(localStorage.getItem('tonnage_tab_v1')||'null');
+    if(old&&Array.isArray(old.rows)&&old.rows.length)D.customers[0].rows=old.rows;
+  }
+}catch(e){}
 function $(i){return document.getElementById(i)}
-function save(){try{localStorage.setItem(K,JSON.stringify({rows:rows}))}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
+function cur(){return D.customers.find(c=>c.id===D.cur)||D.customers[0]}
 function getGrp(name){const g=String(name||'').trim().split(/\s+/)[0].toUpperCase();return GROUPS.includes(g)?g:'OTHER'}
 function fmtMt(kg){return (kg/1000).toFixed(3)}
 function unitMt(kg){return (kg/1000).toFixed(6).replace(/0+$/,'').replace(/\.$/,'')}
+function r2(n){return Math.round(n*100)/100}
+
+function vehAllocatedQty(c,code,skipVehIdx){
+  let sum=0;
+  (c.vehicles||[]).forEach((v,vi)=>{
+    if(vi===skipVehIdx)return;
+    (v.alloc||[]).forEach(a=>{if(a.code===code)sum+=(parseFloat(a.q)||0)});
+  });
+  return r2(sum);
+}
+function itemAllocatedQty(c,code){
+  return vehAllocatedQty(c,code,-1);
+}
+function vehTotals(c,v){
+  let bx=0,kg=0;
+  (v.alloc||[]).forEach(a=>{
+    const p=master.find(x=>x[0]===a.code),q=parseFloat(a.q)||0;
+    if(p&&q>0){bx+=q;kg+=q*p[2]}
+  });
+  return {bx:r2(bx),kg:kg};
+}
+
+function renderCustTabs(){
+  $('tn_cust_cnt').textContent=D.customers.length+' customer'+(D.customers.length===1?'':'s');
+  $('tn_cust_tabs').innerHTML=D.customers.map((c,i)=>{
+    let kg=0;(c.rows||[]).forEach(r=>{const p=master.find(x=>x[0]===r.code),q=parseFloat(r.q)||0;if(p&&q>0)kg+=q*p[2]});
+    const label=c.name||('Customer '+(i+1));
+    return '<button class="tn-ctab'+(c.id===D.cur?' on':'')+'" onclick="TN.pickCust(\''+c.id+'\')">'+esc(label)+' ('+fmtMt(kg)+' MT)</button>';
+  }).join('');
+  const c=cur();
+  $('tn_cname').value=c.name||'';
+  $('tn_cpo').value=c.po||'';
+}
+function pickCust(id){D.cur=id;save();renderAll()}
+function newCust(){
+  const idx=D.customers.length+1;
+  const c=makeCust('Customer '+idx,'');
+  D.customers.push(c);D.cur=c.id;save();renderAll();
+  const el=$('tn_cname');if(el){el.focus();el.select()}
+}
+function setCustMeta(){
+  const c=cur();
+  c.name=$('tn_cname').value;
+  c.po=$('tn_cpo').value;
+  save();renderCustTabs();
+}
+function clearCust(){
+  const c=cur();
+  if(!c.rows.length&&!(c.vehicles||[]).some(v=>(v.alloc||[]).length))return;
+  if(!confirm('Clear items and vehicle loads for '+(c.name||'this customer')+'?'))return;
+  c.rows=[];
+  c.vehicles.forEach(v=>{v.alloc=[]});
+  save();renderAll();
+}
+
+function addVeh(){
+  const c=cur();
+  c.vehicles=c.vehicles||[];
+  c.vehicles.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),num:'',cap:'',alloc:[]});
+  save();renderVehs();renderList();
+}
+function rmVeh(vi){
+  const c=cur();
+  if(!c.vehicles||c.vehicles.length<=1){alert('At least 1 vehicle is required.');return}
+  if(!confirm('Remove Vehicle '+(vi+1)+'?'))return;
+  c.vehicles.splice(vi,1);save();renderVehs();renderList();
+}
+function setVehMeta(vi,field,val){
+  const c=cur();if(!c.vehicles[vi])return;
+  c.vehicles[vi][field]=val;save();renderVehs();
+}
+function setVehAlloc(vi,code,val){
+  const c=cur();const v=c.vehicles[vi];if(!v)return;
+  v.alloc=v.alloc||[];
+  let a=v.alloc.find(x=>x.code===code);
+  const num=parseFloat(val);
+  if(!(num>0)){
+    v.alloc=v.alloc.filter(x=>x.code!==code);
+  }else{
+    if(a)a.q=val;else v.alloc.push({code:code,q:val});
+  }
+  save();renderVehs();updateRowBadges(c);
+}
+function autoPlan(){
+  const c=cur();
+  const vehs=c.vehicles||[];
+  if(!vehs.length){alert('Add a vehicle first.');return}
+  const caps=vehs.map(v=>{const x=parseFloat(v.cap);return x>0?x*1000:Infinity});
+  if(caps.every(x=>!isFinite(x))){alert('Enter Capacity (MT) for at least one vehicle to Auto-Plan.');return}
+  vehs.forEach(v=>{v.alloc=[]});
+  const usedKg=vehs.map(()=>0);
+  (c.rows||[]).forEach(r=>{
+    const p=master.find(x=>x[0]===r.code);if(!p)return;
+    const w=p[2];if(!(w>0))return;
+    let remBoxes=parseFloat(r.q)||0;
+    if(!(remBoxes>0))return;
+    for(let vi=0;vi<vehs.length&&remBoxes>0;vi++){
+      const freeKg=caps[vi]-usedKg[vi];
+      if(!isFinite(freeKg)){
+        vehs[vi].alloc.push({code:r.code,q:String(r2(remBoxes))});
+        usedKg[vi]+=remBoxes*w;remBoxes=0;break;
+      }
+      const canFit=Math.floor((freeKg+1e-9)/w);
+      if(canFit>0){
+        const put=Math.min(remBoxes,canFit);
+        vehs[vi].alloc.push({code:r.code,q:String(r2(put))});
+        usedKg[vi]+=put*w;
+        remBoxes=r2(remBoxes-put);
+      }
+    }
+  });
+  save();renderVehs();renderList();
+}
+
+function renderVehs(){
+  const c=cur();
+  const box=$('tn_vehs');
+  const vehs=c.vehicles||[];
+  box.innerHTML=vehs.map((v,vi)=>{
+    const t=vehTotals(c,v);
+    const capMt=parseFloat(v.cap)||0;
+    const loadMt=t.kg/1000;
+    let statusCls='',statusTxt='';
+    if(capMt>0){
+      const diff=loadMt-capMt;
+      if(diff>0.0005){statusCls='over';statusTxt='Over by '+diff.toFixed(3)+' MT'}
+      else{statusCls='ok';statusTxt='Free: '+(capMt-loadMt).toFixed(3)+' MT'}
+    }
+    const itemsHtml=(v.alloc||[]).filter(a=>(parseFloat(a.q)||0)>0).map(a=>{
+      const p=master.find(x=>x[0]===a.code);
+      const q=parseFloat(a.q)||0;
+      const kg=p?q*p[2]:0;
+      return '<div class="tn-vitem"><div><b>'+esc(p?sn(p[1]):a.code)+'</b> <span class="muted">('+fmtMt(kg)+' MT)</span></div>'+
+        '<div style="display:flex;align-items:center;gap:4px"><input type="number" inputmode="decimal" value="'+esc(a.q)+'" oninput="TN.setVehAlloc('+vi+',\''+a.code+'\',this.value)"><button class="red" style="padding:5px 8px" onclick="TN.setVehAlloc('+vi+',\''+a.code+'\',\'\')">✕</button></div></div>';
+    }).join('');
+    return '<div class="tn-veh-card">'+
+      '<div class="tn-veh-hdr"><b>Vehicle '+(vi+1)+'</b>'+(vehs.length>1?'<button class="red" style="padding:5px 9px;font-size:12px" onclick="TN.rmVeh('+vi+')">Remove</button>':'')+'</div>'+
+      '<div class="row">'+
+        '<div><label style="margin-top:0">Vehicle Number</label><input type="text" placeholder="e.g. TS09UB1234" value="'+esc(v.num||'')+'" oninput="TN.setVehMeta('+vi+',\'num\',this.value)"></div>'+
+        '<div><label style="margin-top:0">Capacity (MT)</label><input type="number" step="0.001" inputmode="decimal" placeholder="e.g. 9.000" value="'+esc(v.cap||'')+'" oninput="TN.setVehMeta('+vi+',\'cap\',this.value)"></div>'+
+      '</div>'+
+      (itemsHtml?'<div style="margin-top:8px">'+itemsHtml+'</div>':'<div class="muted" style="margin-top:8px">No boxes allotted to this vehicle yet.</div>')+
+      '<div class="tn-veh-sum '+statusCls+'"><span>Loaded: <b>'+t.bx+' boxes · '+loadMt.toFixed(3)+' MT</b></span><span>'+(statusTxt||(capMt>0?'Cap: '+capMt.toFixed(3)+' MT':'No cap set'))+'</span></div>'+
+    '</div>';
+  }).join('')+(vehs.length?'<div style="margin-top:10px"><button class="purple" style="width:100%" onclick="TN.autoPlan()">⚡ Auto-Plan Across Vehicles by Capacity</button></div>':'');
+}
+
 function renderGroups(){
   $('tn_groups').innerHTML=GROUPS.map(g=>'<button class="tn-gbtn'+(grp===g?' on':'')+'" onclick="TN.setGrp(\''+g+'\')">'+g+'</button>').join('');
 }
 function setGrp(g){grp=g;renderGroups();renderItems()}
 function renderItems(){
+  const c=cur();
   const q=($('tn_q')?.value||'').toLowerCase().trim();
-  const added=new Set(rows.map(r=>r.code));
+  const added=new Set((c.rows||[]).map(r=>r.code));
   const list=master.filter(p=>{
     const name=sn(p[1]);
     const g=getGrp(name);
@@ -567,55 +778,126 @@ function renderItems(){
   }).join(''):'<div class="muted">No items found in this group.</div>';
 }
 function add(code){
-  let idx=rows.findIndex(r=>r.code===code);
-  if(idx<0){rows.push({code:code,q:''});idx=rows.length-1;save();renderItems();renderList()}
+  const c=cur();
+  c.rows=c.rows||[];
+  let idx=c.rows.findIndex(r=>r.code===code);
+  if(idx<0){c.rows.push({code:code,q:''});idx=c.rows.length-1;save();renderItems();renderList()}
   const el=$('tnq_'+idx);if(el){el.focus();el.scrollIntoView({block:'center'})}
 }
 function setQ(idx,v){
-  if(!rows[idx])return;
-  rows[idx].q=v;save();
-  const p=master.find(x=>x[0]===rows[idx].code),q=parseFloat(v)||0,kg=p?q*p[2]:0;
+  const c=cur();if(!c.rows[idx])return;
+  c.rows[idx].q=v;save();
+  const p=master.find(x=>x[0]===c.rows[idx].code),q=parseFloat(v)||0,kg=p?q*p[2]:0;
   const el=$('tnmt_'+idx);if(el)el.textContent=fmtMt(kg)+' MT';
+  updateRowBadges(c);
   updateTotals();
 }
-function rm(idx){rows.splice(idx,1);save();renderItems();renderList()}
-function clear(){if(!rows.length)return;if(!confirm('Clear all added tonnage items?'))return;rows=[];save();renderItems();renderList()}
+function allotToVeh(code,vi){
+  const c=cur();
+  const row=c.rows.find(r=>r.code===code);
+  const totalQ=parseFloat(row?.q)||0;
+  const already=itemAllocatedQty(c,code);
+  const rem=Math.max(0,r2(totalQ-already));
+  const v=c.vehicles[vi];if(!v)return;
+  const p=master.find(x=>x[0]===code);const w=p?p[2]:0;
+  const capMt=parseFloat(v.cap)||0;
+  let put=rem;
+  if(capMt>0&&w>0){
+    const curKg=vehTotals(c,v).kg;
+    const freeBoxes=Math.floor((capMt*1000-curKg+1e-9)/w);
+    if(freeBoxes>=0&&freeBoxes<put)put=freeBoxes;
+  }
+  if(!(put>0)){alert('No remaining boxes or vehicle capacity full.');return}
+  v.alloc=v.alloc||[];
+  const ex=v.alloc.find(a=>a.code===code);
+  if(ex)ex.q=String(r2((parseFloat(ex.q)||0)+put));
+  else v.alloc.push({code:code,q:String(put)});
+  save();renderVehs();renderList();
+}
+function rm(idx){
+  const c=cur();const code=c.rows[idx]?.code;
+  c.rows.splice(idx,1);
+  if(code)(c.vehicles||[]).forEach(v=>{v.alloc=(v.alloc||[]).filter(a=>a.code!==code)});
+  save();renderItems();renderList();renderVehs();
+}
+function updateRowBadges(c){
+  (c.rows||[]).forEach((r,idx)=>{
+    const tot=parseFloat(r.q)||0;
+    const al=itemAllocatedQty(c,r.code);
+    const bal=r2(tot-al);
+    const el=$('tnbal_'+idx);
+    if(el)el.innerHTML='Allotted: <b>'+al+'</b> · Balance: <b style="color:'+(bal<0?'#b42318':bal===0?'#15803d':'#1769aa')+'">'+bal+'</b>';
+  });
+}
 function updateTotals(){
+  const c=cur();
   let bx=0,kg=0;
-  rows.forEach(r=>{const p=master.find(x=>x[0]===r.code),q=parseFloat(r.q)||0;if(p&&q>0){bx+=q;kg+=q*p[2]}});
+  (c.rows||[]).forEach(r=>{const p=master.find(x=>x[0]===r.code),q=parseFloat(r.q)||0;if(p&&q>0){bx+=q;kg+=q*p[2]}});
   $('tn_tot_mt').textContent=fmtMt(kg)+' MT';
   $('tn_tot_bx').textContent=Math.round(bx*100)/100;
-  $('tn_cnt').textContent=rows.length+' item'+(rows.length===1?'':'s');
+  $('tn_cnt').textContent=(c.rows||[]).length+' item'+((c.rows||[]).length===1?'':'s');
+
+  let allKg=0;
+  D.customers.forEach(cu=>{
+    (cu.rows||[]).forEach(r=>{const p=master.find(x=>x[0]===r.code),q=parseFloat(r.q)||0;if(p&&q>0)allKg+=q*p[2]});
+  });
+  $('tn_all_mt').textContent=fmtMt(allKg)+' MT';
+  renderCustTabs();
 }
 function renderList(){
+  const c=cur();
   const box=$('tn_list');
+  const rows=c.rows||[];
   if(!rows.length){box.innerHTML='<div class="muted">Tap any item above to add it and enter quantity.</div>';updateTotals();return}
+  const vehBtns=(c.vehicles||[]).map((v,vi)=>{
+    const lbl=v.num?v.num:('V'+(vi+1));
+    return '<button class="secondary" style="padding:6px 9px;font-size:12px" onclick="TN.allotToVeh(\''+rows[0].code+'\','+vi+')">→ '+esc(lbl)+'</button>';
+  });
   box.innerHTML=rows.map((r,idx)=>{
     const p=master.find(x=>x[0]===r.code);
     const name=p?sn(p[1]):r.code,w=p?p[2]:0,q=parseFloat(r.q)||0;
+    const al=itemAllocatedQty(c,r.code),bal=r2(q-al);
+    const perVehBtns=(c.vehicles||[]).map((v,vi)=>{
+      const lbl=v.num?v.num:('V'+(vi+1));
+      return '<button class="secondary" style="padding:6px 9px;font-size:12px" onclick="TN.allotToVeh(\''+r.code+'\','+vi+')">+ '+esc(lbl)+'</button>';
+    }).join('');
     return '<div class="tn-row">'+
       '<div class="tn-row-top"><div><b>'+esc(name)+'</b><div class="muted">'+r.code.slice(-4)+' ('+r.code+') · '+unitMt(w)+' MT/box</div></div><button class="red" style="padding:6px 10px" onclick="TN.rm('+idx+')">✕</button></div>'+
       '<div class="tn-row-ctl"><input id="tnq_'+idx+'" class="tn-qty" type="number" inputmode="decimal" placeholder="Qty" value="'+esc(r.q)+'" oninput="TN.setQ('+idx+',this.value)"><div class="tn-mt" id="tnmt_'+idx+'">'+fmtMt(q*w)+' MT</div></div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px"><span class="muted" id="tnbal_'+idx+'">Allotted: <b>'+al+'</b> · Balance: <b style="color:'+(bal<0?'#b42318':bal===0?'#15803d':'#1769aa')+'">'+bal+'</b></span><div style="display:flex;gap:5px;flex-wrap:wrap">'+perVehBtns+'</div></div>'+
     '</div>';
   }).join('');
   updateTotals();
 }
 function copy(){
-  let bx=0,kg=0,lines=['Tonnage Summary ('+fmtDate(curDate())+')',''];
-  rows.forEach((r,i)=>{
+  const c=cur();
+  let bx=0,kg=0;
+  const lines=[
+    'Tonnage Plan ('+fmtDate(curDate())+')',
+    'Customer: '+(c.name||'-')+(c.po?' | PO: '+c.po:''),
+    ''
+  ];
+  (c.rows||[]).forEach((r,i)=>{
     const p=master.find(x=>x[0]===r.code),q=parseFloat(r.q)||0;
-    if(p&&q>0){bx+=q;kg+=q*p[2];lines.push((i+1)+'. '+r.code.slice(-4)+' | '+sn(p[1])+' | '+q+' × '+unitMt(p[2])+' = '+fmtMt(q*p[2])+' MT')}
+    if(p&&q>0){bx+=q;kg+=q*p[2];lines.push((i+1)+'. '+r.code.slice(-4)+' | '+sn(p[1])+' | '+q+' bx = '+fmtMt(q*p[2])+' MT')}
   });
-  if(bx<=0)return;
-  lines.push('','Total Boxes: '+(Math.round(bx*100)/100),'Total Weight: '+fmtMt(kg)+' MT');
+  lines.push('','Total: '+bx+' boxes · '+fmtMt(kg)+' MT');
+  (c.vehicles||[]).forEach((v,vi)=>{
+    const t=vehTotals(c,v);
+    lines.push('','Vehicle '+(vi+1)+': '+(v.num||'(No number)')+(parseFloat(v.cap)>0?' (Cap: '+parseFloat(v.cap).toFixed(3)+' MT)':'')+' -> '+t.bx+' bx · '+fmtMt(t.kg)+' MT');
+    (v.alloc||[]).filter(a=>(parseFloat(a.q)||0)>0).forEach(a=>{
+      const p=master.find(x=>x[0]===a.code),q=parseFloat(a.q)||0;
+      lines.push('  • '+(p?sn(p[1]):a.code)+': '+q+' bx ('+fmtMt(q*(p?p[2]:0))+' MT)');
+    });
+  });
   const txt=lines.join('\n'),b=$('tn_copy'),orig=b.textContent;
   const done=()=>{b.textContent='Copied ✓';setTimeout(()=>{b.textContent=orig},1500)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done);
   else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}
 }
-function renderAll(){renderGroups();renderItems();renderList()}
+function renderAll(){renderCustTabs();renderVehs();renderGroups();renderItems();renderList()}
 renderAll();
-return{setGrp,renderItems,add,setQ,rm,clear,copy,renderAll};
+return{setGrp,renderItems,add,setQ,rm,clearCust,copy,renderAll,pickCust,newCust,setCustMeta,addVeh,rmVeh,setVehMeta,setVehAlloc,autoPlan,allotToVeh};
 })();
 </script>
 <script>
