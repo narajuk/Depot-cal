@@ -390,8 +390,8 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 </div>
 <div class="card">
 <strong>Quick Add from order text</strong>
-<p class="muted" style="margin:4px 0 8px">Type one item per line as the last digits of the code and the boxes, for example <b>008 150</b>. You can also paste order rows copied from the order sheet. Check the list, then add it.</p>
-<textarea id="ol_qat" placeholder="008 150&#10;174 50&#10;006 25"></textarea>
+<p class="muted" style="margin:4px 0 8px">Type one item per line with code and boxes — e.g. <b>008 150</b> or paste from the order list. Check the list, then add it.</p>
+<textarea id="ol_qat" placeholder="008 150&#10;257 50&#10;or paste from the order list"></textarea>
 <div class="row" style="margin-top:8px"><button onclick="OL.qaRead()">Read</button><button class="secondary" onclick="OL.qaNote()">Use Order Note</button></div>
 <div id="ol_qap"></div>
 </div>
@@ -686,8 +686,8 @@ function clearCust(){
 function goOrderLoad(){
   const c=cur();
   const cname=(c&&c.name||'').trim();
-  if(cname&&typeof OL!=='undefined'&&typeof OL.openForCustomer==='function'){
-    OL.openForCustomer(cname,c.po||'');
+  if((cname||(c.rows&&c.rows.length))&&typeof OL!=='undefined'&&typeof OL.openForCustomer==='function'){
+    OL.openForCustomer(cname,c.po||'',c.rows||[]);
   }
   tab('orderload');
 }
@@ -977,16 +977,25 @@ function mt(kg){return (kg/1000).toFixed(3)+' MT'}
 function mrpOf(it){const m=parseFloat(it.mrp);if(m>0)return m;const d=+state.mrp[it.code];return d>0?d:0}
 function weights(){return D.orders.map(function(o){let kg=0;o.items.forEach(function(it){const c=calcItem(it),p=prod(it.code);kg+=c.ord*(p?p[2]:0)});return{id:o.id,label:(o.no||'(no number)')+(o.cu?' · '+o.cu:''),kg:kg}})}
 function syncTop(){const o=cur();$('ol_no').value=o?o.no:'';$('ol_cu').value=o?o.cu:''}
-function openForCustomer(cname,po){
+function openForCustomer(cname,po,rows){
   const target=String(cname||'').trim();
-  if(!target)return;
-  const existing=D.orders.find(o=>String(o.cu||'').trim().toLowerCase()===target.toLowerCase());
+  let existing=target?D.orders.find(o=>String(o.cu||'').trim().toLowerCase()===target.toLowerCase()):null;
   if(existing){
     D.cur=existing.id;
+    if(po&&!existing.no)existing.no=po;
   }else{
-    const o={id:Date.now().toString(36),no:po||'',cu:target,date:todayStr(),items:[]};
-    D.orders.unshift(o);
-    D.cur=o.id;
+    existing={id:Date.now().toString(36),no:po||'',cu:target,date:todayStr(),items:[]};
+    D.orders.unshift(existing);
+    D.cur=existing.id;
+  }
+  if(Array.isArray(rows)&&rows.length){
+    rows.forEach(r=>{
+      if(!r||!r.code)return;
+      const q=parseFloat(r.q)||0;
+      const it=existing.items.find(x=>x.code===r.code);
+      if(it){if(q>0)it.t=String(r2(q))}
+      else existing.items.push({code:r.code,t:q>0?String(r2(q)):'',mrp:'',lines:['']});
+    });
   }
   A=null;save();syncTop();render();
 }
@@ -1002,11 +1011,11 @@ function render(){
   const bal=r2(to-tl);
   $('ol_sum').innerHTML='<div class="vsum"><div><span>Ordered</span><b>'+r2(to)+'</b></div><div><span>Loaded</span><b>'+r2(tl)+'</b></div><div class="vbal '+(bal===0&&to>0?'vok':bal<0?'vneg':'')+'"><span>'+(bal<0?'Excess':'Remaining')+'</span><b>'+Math.abs(bal)+'</b></div></div><div class="muted" style="text-align:center;margin-top:8px">Weight: '+mt(wl)+' loaded of '+mt(wo)+' ordered</div>'+(mo>0?'<div class="muted" style="text-align:center;margin-top:4px">MRP value: '+money(ml)+' loaded of '+money(mo)+' ordered</div>':'');
   $('ol_items').innerHTML=o.items.map(it=>{
-    const p=prod(it.code),c=calcItem(it),st=status(c),w=p?p[2]:0,act=A&&A.code===it.code;
+    const p=prod(it.code),c=calcItem(it),st=status(c),w=p?p[2]:0,pc=p?p[3]:0,act=A&&A.code===it.code;
     const name=p?sn(p[1]):it.code+' (not in product list)';
-    const mr=mrpOf(it),pc=p?p[3]:0,dm=+state.mrp[it.code]||0;
+    const mr=mrpOf(it),dm=+state.mrp[it.code]||0;
     const rows=it.lines.map((l,i)=>{const v=ev(l);return '<div class="vrow"><button class="vx" onclick="OL.clr(\''+it.code+'\','+i+')">✕</button><div class="vln '+(act&&A.i===i?'von':'')+'" onclick="OL.sel(\''+it.code+'\','+i+')">'+esc(l)+'</div><span class="vres '+(isNaN(v)?'verr':'')+'">'+(isNaN(v)?'?':'= '+v)+'</span></div>'}).join('');
-    return '<div class="vcard '+(act?'vact':'')+'"><div class="olhead"><div><b>'+esc(name)+'</b><div class="muted">'+it.code.slice(-4)+' ('+it.code+') · '+w+' kg/box</div></div><button class="red" onclick="OL.rm(\''+it.code+'\')">Remove</button></div>'+
+    return '<div class="vcard '+(act?'vact':'')+'"><div class="olhead"><div><b>'+esc(name)+'</b><div class="muted">'+it.code.slice(-4)+' ('+it.code+') · '+w+' kg/box'+(pc?' · '+pc+' pcs/box':'')+'</div></div><button class="red" onclick="OL.rm(\''+it.code+'\')">Remove</button></div>'+
     '<div class="vtgt '+(act&&A.i===-1?'von':'')+'" style="margin-top:10px" onclick="OL.sel(\''+it.code+'\',-1)"><span>Ordered</span><b>'+(it.t?esc(it.t):'—')+(/[+×−]/.test(it.t)&&!isNaN(c.tv)?' = '+c.tv:'')+'</b></div>'+
     '<div class="vtgt '+(act&&A.i===-2?'von':'')+'" style="margin-top:8px;margin-bottom:10px" onclick="OL.sel(\''+it.code+'\',-2)"><span>MRP per piece</span><b>'+(it.mrp?'₹'+esc(it.mrp):(dm>0?'₹'+dm+' (default)':'—'))+'</b></div>'+rows+
     '<div class="vsum"><div><span>Loaded</span><b>'+c.loaded+'</b></div><div><span>Ordered</span><b>'+c.ord+'</b></div><div class="vbal '+(c.bal===0&&c.ord>0?'vok':c.bal<0?'vneg':'')+'"><span>'+(c.bal<0?'Excess':'Remaining')+'</span><b>'+Math.abs(c.bal)+'</b></div></div>'+
@@ -1026,7 +1035,7 @@ function search(){
   if(!q.length||!o){$('ol_res').innerHTML='';return}
   const have=new Set(o.items.map(i=>i.code));
   const f=master.filter(p=>!have.has(p[0])&&q.every(t=>(p[0]+' '+p[1].toUpperCase()+' '+sn(p[1])).includes(t))).slice(0,10);
-  $('ol_res').innerHTML=f.length?f.map(p=>'<div class="reportrow"><span><b>'+p[0].slice(-4)+'</b> ('+p[0]+') · '+esc(sn(p[1]))+'<br><small>'+p[2].toFixed(3)+' kg/box</small></span><button onclick="OL.add(\''+p[0]+'\')">Add</button></div>').join(''):'<p class="muted">No matching product</p>';
+  $('ol_res').innerHTML=f.length?f.map(p=>'<div class="reportrow"><span><b>'+p[0].slice(-4)+'</b> ('+p[0]+') · '+esc(sn(p[1]))+'<br><small>'+p[2].toFixed(3)+' kg/box · '+p[3]+' pcs/box</small></span><button onclick="OL.add(\''+p[0]+'\')">Add</button></div>').join(''):'<p class="muted">No matching product</p>';
 }
 function add(code){const o=cur();if(!o||o.items.some(i=>i.code===code))return;o.items.push({code:code,t:'',mrp:'',lines:['']});A={code:code,i:-1};$('ol_q').value='';$('ol_res').innerHTML='';save();render()}
 function rm(code){const o=cur();if(!o)return;if(!confirm('Remove this item and its counts?'))return;o.items=o.items.filter(i=>i.code!==code);if(A&&A.code===code)A=null;save();render()}
@@ -1075,7 +1084,7 @@ function qaParse(text){
       }else{const nums=after.match(/\d+(?:\.\d+)?/g)||[];if(nums.length)qty=parseFloat(nums[nums.length-1])}
     }else{
       const m=line.match(/^(\d{3,6})\s*[-:=x×*,\s]\s*(\d+(?:\.\d+)?)\s*$/i);
-      if(!m){if(/\d\.\d{3}/.test(line)&&!/[A-Za-z]/.test(line))return;bad.push(line+'  (type at least 3 digits of the code, then the boxes)');return}
+      if(!m){if(/\d\.\d{3}/.test(line)&&!/[A-Za-z]/.test(line))return;bad.push(line+'  (type code followed by boxes, e.g. 008 150)');return}
       const hits=master.filter(function(p){return p[0].endsWith(m[1])});
       if(hits.length!==1){bad.push(line+(hits.length?'  (matches '+hits.length+' products, type more digits)':'  (no product with these digits)'));return}
       code=hits[0][0];qty=parseFloat(m[2]);
