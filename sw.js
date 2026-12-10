@@ -1,4 +1,4 @@
-const CACHE_NAME = 'depot-stock-v1';
+const CACHE_NAME = 'depot-stock-v2';
 const ASSETS = [
   './',
   './index.html',
