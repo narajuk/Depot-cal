@@ -236,6 +236,23 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 #tn .tn-veh-sum.ok{background:#e3f6e9;color:#157f3b}
 #tn .tn-vitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #cbd5e1;font-size:13px}
 #tn .tn-vitem input{width:84px;text-align:center;font-weight:700;padding:6px}
+
+#of .of-banner{background:linear-gradient(120deg,#0f2a43,#1769aa);color:#fff;border-radius:12px;padding:14px;margin-bottom:10px}
+#of .of-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:640px){#of .of-grid3{grid-template-columns:1fr}}
+#of .of-item-bar{display:grid;grid-template-columns:150px 1fr 115px auto;gap:8px;align-items:center;margin-top:8px}
+@media(max-width:680px){#of .of-item-bar{grid-template-columns:1fr 1fr}}
+#of .of-item-preview{background:#f0f7ff;border:1px solid #c6def7;border-radius:8px;padding:9px 11px;font-size:13px;font-weight:700;color:#0f2a43;min-height:40px;display:flex;align-items:center}
+#of .of-tbl-wrap{overflow-x:auto;margin-top:10px;border:1px solid #dbe4ef;border-radius:10px}
+#of table.oftbl{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+#of table.oftbl th{background:#0f2a43;color:#fff;padding:10px 8px;text-align:left;white-space:nowrap;font-size:12px}
+#of table.oftbl td{padding:9px 8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
+#of table.oftbl tr:nth-child(even) td{background:#f8fafc}
+#of table.oftbl tr.oftot td{background:#e8f8ed;font-weight:700;color:#14532d;border-top:2px solid #86efac}
+#of .of-num{text-align:right;font-weight:700;white-space:nowrap}
+#of .of-qinp{width:84px;padding:6px 8px;text-align:center;font-weight:700;font-size:14px}
+#of .of-cust-hint{font-size:12px;margin-top:5px;font-weight:700;color:#15803d}
+#of .of-cust-hint.warn{color:#b45309}
 </style></head>
 <body>
 <header><h1>Depot Stock Counting</h1><p>Stock counting · Order loading · Vehicle planning · Tonnage · Freight · Price match</p></header>
@@ -255,6 +272,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <div class="wrap">
 <div id="tabbar" class="no-print"><nav class="tabs no-print">
 <button class="tab active" data-tab="count" onclick="tab('count')">Stock Counting</button>
+<button class="tab" data-tab="orderform" onclick="tab('orderform')">Order Form</button>
 <button class="tab" data-tab="tonnage" onclick="tab('tonnage')">Tonnage</button>
 <button class="tab" data-tab="vehicle" onclick="tab('vehicle')">Vehicle Loading</button>
 <button class="tab" data-tab="planner" onclick="tab('planner')">Planner</button>
@@ -263,6 +281,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <button class="tab" data-tab="settings" onclick="tab('settings')">Product Settings</button>
 <button class="tab" data-tab="products" onclick="tab('products')">Add / Edit Products</button>
 </nav><button id="noteBtn" onclick="NT.toggle()" aria-label="Order note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 9.5h8M8 13h5"/></svg></button><button id="calcBtn" onclick="CF.toggle()" aria-label="Calculator"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx=".8"/><path d="M8.5 13.2h.01M12 13.2h.01M15.5 13.2h.01M8.5 17h.01M12 17h.01M15.5 17h.01" stroke-width="2.4"/></svg></button></div>
+
 <section id="count" class="panel active">
 <div class="stats">
 <div class="stat"><small>Products Counted</small><b id="sProducts">0</b></div>
@@ -288,6 +307,71 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <button class="vk" onclick="SC.key('0')">0</button><button class="vk" onclick="SC.key('00')">00</button><button class="vk vop" onclick="SC.key('−')">−</button><button class="vk vnl" onclick="SC.key('↵')">↵</button>
 </div></div></div>
 </section>
+
+<section id="orderform" class="panel"><div id="of">
+<div class="of-banner">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<div><div style="font-size:18px;font-weight:700">Customer Order Form & MT Table</div><div style="font-size:12px;opacity:.85">Customer Code → Name & City · Item Code → Name + Qty → Metric Tons (MT) · WhatsApp Ready</div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button class="green" id="of_copy_btn" onclick="OF.copyWa()">Copy for WhatsApp</button>
+<button class="secondary" onclick="OF.shareWa()">WhatsApp Share</button>
+<button class="red" onclick="OF.clearOrder()">Clear</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<strong>1. Party / Customer Details</strong>
+<div class="of-grid3" style="margin-top:8px">
+<div>
+<label style="margin-top:0">Ship-To Party Code</label>
+<input id="of_ccode" list="of_cust_dl" type="text" autocomplete="off" placeholder="e.g. 365503" oninput="OF.onCustCode()">
+<datalist id="of_cust_dl"></datalist>
+</div>
+<div>
+<label style="margin-top:0">Party Name</label>
+<input id="of_cname" type="text" autocomplete="off" placeholder="Auto-fills on code" oninput="OF.saveMeta()">
+</div>
+<div>
+<label style="margin-top:0">City</label>
+<input id="of_ccity" type="text" autocomplete="off" placeholder="Auto-fills on code" oninput="OF.saveMeta()">
+</div>
+</div>
+<div id="of_cust_status" class="of-cust-hint warn">Enter a Ship-To Party Code (e.g. 365503, 365900, 360874) to auto-fill Name & City.</div>
+</div>
+
+<div class="card">
+<strong>2. Add Item (Code → Item Name + Qty → Auto MT)</strong>
+<div class="of-item-bar">
+<div>
+<label style="margin-top:0">Item Code</label>
+<input id="of_icode" list="of_item_dl" type="text" autocomplete="off" placeholder="e.g. 008 or 180000008" oninput="OF.onItemInput()">
+<datalist id="of_item_dl"></datalist>
+</div>
+<div>
+<label style="margin-top:0">Item Name</label>
+<div id="of_iname_box" class="of-item-preview">—</div>
+</div>
+<div>
+<label style="margin-top:0">Quantity (Boxes)</label>
+<input id="of_iqty" type="number" step="any" min="0" inputmode="decimal" placeholder="Boxes" oninput="OF.onItemInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();OF.addRow()}">
+</div>
+<div style="align-self:end">
+<button class="green" style="width:100%" onclick="OF.addRow()">+ Add</button>
+</div>
+</div>
+<div id="of_live_mt" class="muted" style="margin-top:6px">Metric Tons: <b>0.000 MT</b></div>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<strong>3. Order Table</strong>
+<span class="muted" id="of_summary_badge">0 Items · 0 Boxes · 0.000 MT</span>
+</div>
+<div id="of_table_area"></div>
+</div>
+</div></section>
+
 <section id="tonnage" class="panel"><div id="tn">
 <div class="tn-hero">
 <div class="tn-hero-top">
@@ -344,6 +428,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <div id="tn_list" style="margin-top:8px"></div>
 </div>
 </div></section>
+
 <section id="vehicle" class="panel"><div id="vp">
 <div class="card">
 <h2 style="margin:0 0 6px">Vehicle Loading · Weight Plan</h2>
@@ -369,6 +454,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <button class="secondary" style="width:100%;margin-top:14px" onclick="VP.clear()">Clear</button>
 </div>
 </div></section>
+
 <section id="planner" class="panel"><div id="pl"><div class="card">
 <h2 style="margin:0 0 6px">Planner</h2>
 <p class="muted">Enter the target quantity and how many fit in one row. You can type a pattern such as 9×5 (= 45). It shows how many full rows fit and how many are left loose.</p>
@@ -382,6 +468,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <div id="pl_out"></div>
 <button class="secondary" style="width:100%;margin-top:14px" onclick="PL.clear()">Clear</button>
 </div></div></section>
+
 <section id="orderload" class="panel"><div id="ol">
 <div class="card">
 <h2 style="margin:0 0 8px">Order Loading</h2>
@@ -416,6 +503,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <button class="vk" onclick="OL.key('0')">0</button><button class="vk" id="ol_k00" onclick="OL.key('00')">00</button><button class="vk vop" onclick="OL.key('−')">−</button><button class="vk vnl" onclick="OL.key('↵')">↵</button>
 </div></div>
 </div></section>
+
 <section id="report" class="panel">
 <div class="card">
 <div class="row"><h2 style="margin:0;flex:2">Stock Report</h2><button onclick="exportCSV()">Export CSV</button><button class="secondary" onclick="window.print()">Print</button></div>
@@ -426,6 +514,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 </div>
 </div>
 </section>
+
 <section id="products" class="panel">
 <div class="card">
 <h2 id="formTitle" style="margin-top:0">Add New Product</h2>
@@ -442,11 +531,13 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 </div>
 <div class="card"><h3 style="margin-top:0">Product List (Edit / Delete)</h3><input id="editSearch" placeholder="Find product..." oninput="customProductList()" style="margin-bottom:8px"><div id="customProductList"></div></div>
 </section>
+
 <section id="settings" class="panel">
 <div class="card"><h2 style="margin-top:0">Product Visibility</h2><p class="muted">Choose which products appear in your counting screen. Hidden products and their saved counts are retained.</p><div class="row"><input id="settingsSearch" placeholder="Find product..." oninput="settingsList()"><button class="secondary" onclick="allProducts(true)">Select All</button><button class="secondary" onclick="allProducts(false)">Deselect All</button></div><div id="settingsList"></div></div>
 <div class="card"><strong>Offline data</strong><p class="muted">Your entries, targets, loose pieces and MRP values are stored in this browser on this device. Export CSV regularly as a backup. Clearing browser data may erase saved entries.</p><div class="row" style="margin-top:8px"><button class="red" onclick="allClearData()">All Clear (Counts, Targets & MRP)</button><button class="secondary" onclick="resetData()">Clear Counts Only (Keep MRP)</button></div></div>
 </section>
 </div><footer>Depot Stock Counting · Offline-ready · Editable product master list</footer>
+
 <script>
 const DEFAULT_MASTER=[
 ["180000298","PM 1L X 15",13.396,15],
@@ -471,6 +562,34 @@ const DEFAULT_MASTER=[
 ["180000170","RB 5L X 4 JAR",18.200,4],
 ["180000378","KRUPA 500ML X 24 PET",10.933,24],
 ["180000439","KRUPA 1L X 12 PET (OFF)",10.918,12]
+];
+const CUSTOMER_MASTER=[
+["365953","AIRO ESSENTIALS PRIVATE LIMITED","QUTUBULLAPUR"],
+["363919","AIRPLAZA RETAIL HOLDINGS PRIVATE LI","HYDERABAD"],
+["365599","AMAZON RETAIL INDIA PVT.LTD.,","MEDAK"],
+["363276","Amolakchand Ankur Kothari Enterpri.","MEDCHAL"],
+["365900","AVENUE SUPERMARTS LTD","PATANCHERUVU"],
+["361063","Avenue Supermarts Ltd.,","HYDERABAD"],
+["365510","BLINK COMMERCE PRIVATE LIMITED","MEDCHAL-MALKAJGIRI"],
+["363848","CLOUDKART VENTURES PRIVATE LIMITED","HYDERABAD"],
+["363687","Cloudkart Ventures Pvt.Ltd.,","HYDERABAD"],
+["365649","FIRSTCLUB TECHNOLOGY PRIVATE LIMITE","SHAMIRPET"],
+["360579","Flipkart India Pvt.Ltd.,","MEDCHAL"],
+["364613","GAYATHRI ENTERPRISES","SERILINGAMPALLY"],
+["360544","Innovative Retail Concepts Pvt. Ltd","HYDERABAD"],
+["361143","Jai Bhavani Traders","HYDERABAD"],
+["363900","KPN FARM FRESH PRIVATE LIMITED","HYDERABAD"],
+["365369","MAX HYPER MARKET INDIA PVT LTD","SERILINGAMPALLY"],
+["364283","METRO CASH AND CARRY INDIA LIMITED","SECUNDERABAD"],
+["364288","METRO CASH AND CARRY INDIA LIMITED","SECUNDERABAD"],
+["360898","More Retail Pvt.Ltd.,","HYDERABAD"],
+["365215","PURE O NATURAL RETAIL PRIVATE LIMIT","SECUNDERABAD"],
+["364116","RATNADEEP RETAIL PVT LTD","PUDUR"],
+["360874","Reliance Retail Ltd.,","GUNDLA POCHAMPALLY"],
+["363929","Trent Hypermarket Pvt Ltd","HYDERABAD - RURAL"],
+["365395","ZEPTO LIMITED","PUDUR VILLAGE"],
+["365503","ZEPTO LIMITED","BANDA MAILARAM"],
+["365504","ZEPTO LTD","MEDCHAL-MALKAJGIRI"]
 ];
 let master=DEFAULT_MASTER.map(p=>[...p]);
 const MASTER_KEY="depot_stock_master_v4";
@@ -510,7 +629,7 @@ function lineMrp(code,x){return(x.m!==undefined&&x.m!=="")?Math.max(0,+x.m||0):g
 function result(p){let boxes=0,value=0,rb=0,rv=0,n=0;getLines(p[0]).forEach(x=>{let b=lineBoxes(x),v=b*p[3]*lineMrp(p[0],x);boxes+=b;value+=v;if(x.r){n++;rb+=b;rv+=v}});return {boxes,pieces:boxes*p[3],kg:boxes*p[2],value,rc:{n,boxes:rb,pieces:rb*p[3],kg:rb*p[2],value:rv}}}
 function rcHTML(p){let r=result(p).rc;if(!r.n)return "";return `<div class="totalbar recountbar"><span>⟳ Recount Total: ${r.boxes} Boxes</span><span>Pieces: ${r.pieces}</span><span>Weight: ${(r.kg/1000).toFixed(3)} MT</span><span>MRP Value: ${money(r.value)}</span></div>`}
 function totalHTML(p){let r=result(p);return `<span>Total Boxes: ${r.boxes}</span><span>Pieces: ${r.pieces}</span><span>Weight: ${(r.kg/1000).toFixed(3)} MT</span><span>MRP Value: ${money(r.value)}</span>${tgtHTML(p,r)}`}
-function tab(id){document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="report")report();if(id==="settings")settingsList();if(id==="products")customProductList();if(id==="tonnage"&&typeof TN!=="undefined")TN.renderAll()}
+function tab(id){document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="report")report();if(id==="settings")settingsList();if(id==="products")customProductList();if(id==="tonnage"&&typeof TN!=="undefined")TN.renderAll();if(id==="orderform"&&typeof OF!=="undefined")OF.renderAll()}
 function picker(){let q=document.getElementById("pickerSearch").value.toLowerCase().trim();let found=master.filter(p=>(p[0].includes(q)||p[1].toLowerCase().includes(q)||sn(p[1]).toLowerCase().includes(q))&&!state.selected.includes(p[0])).slice(0,12);document.getElementById("pickerResults").innerHTML=found.length?found.map(p=>`<div class="reportrow"><span><b>${p[0].slice(-4)}</b> (${p[0]}) · ${sn(p[1])}<br><small>${p[2].toFixed(3)} KG/box · ${p[3]} pcs/box${getMrp(p[0])?" · MRP "+money(getMrp(p[0])):""}</small></span><button onclick="addProduct('${p[0]}')">Add</button></div>`).join(""):'<p class="muted">No matching products, or already selected.</p>'}
 function addProduct(code){if(!state.selected.includes(code))state.selected.push(code);state.collapsed=false;save();picker();renderSelected()}
 function removeProduct(code){state.selected=state.selected.filter(x=>x!==code);save();renderSelected()}
@@ -530,7 +649,7 @@ function toggleHidden(code,show){state.hidden=show?state.hidden.filter(x=>x!==co
 function allProducts(show){state.hidden=show?[]:master.map(p=>p[0]);if(!show)state.selected=[];save();settingsList();renderSelected()}
 function exportCSV(){let rows=[["Product Code","Description","KG per Box","Pieces per Box","Default MRP per Piece","Line Details","Total Boxes","Total Pieces","Total MT","Total MRP Value","Recount","Target Boxes","Balance Boxes","Good Pieces","Damage Pieces","Date","User Name"]];selList().forEach(p=>{let r=result(p),d=getLines(p[0]).filter(x=>x.e).map(x=>`${String(x.e).replace(/×/g,"x").replace(/−/g,"-")} = ${lineBoxes(x)}${x.m?" @ "+x.m:""}${x.r?" [RECOUNT]":""}`).join(" ; ");rows.push([p[0],p[1],p[2],p[3],getMrp(p[0]),d,r.boxes,r.pieces,(r.kg/1000).toFixed(3),r.value.toFixed(2),getLines(p[0]).some(x=>x.r)?"Yes":"No",state.target[p[0]]||"",state.target[p[0]]?r.boxes-(+state.target[p[0]]):"",getLoose(p[0]).on?getLoose(p[0]).g:"",getLoose(p[0]).on?getLoose(p[0]).d:"",fmtDate(curDate()),state.user||""])});let csv=rows.map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Depot_Stock_Report.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 let editingCode=null;
-function saveMaster(){try{localStorage.setItem(MASTER_KEY,JSON.stringify(master))}catch(e){}if(typeof TN!=="undefined")TN.renderAll()}
+function saveMaster(){try{localStorage.setItem(MASTER_KEY,JSON.stringify(master))}catch(e){}if(typeof TN!=="undefined")TN.renderAll();if(typeof OF!=="undefined")OF.renderAll()}
 function renameCode(o,n){[state.counts,state.mrp,state.recount,state.target,state.loose].forEach(obj=>{if(obj&&o in obj){obj[n]=obj[o];delete obj[o]}});state.selected=state.selected.map(c=>c===o?n:c);state.hidden=state.hidden.map(c=>c===o?n:c)}
 function endEdit(){editingCode=null;document.getElementById("formTitle").textContent="Add New Product";document.getElementById("saveProdBtn").textContent="Save New Product"}
 function startEdit(code){const p=master.find(x=>x[0]===code);if(!p)return;editingCode=code;document.getElementById("newCode").value=p[0];document.getElementById("newName").value=p[1];document.getElementById("newWeight").value=p[2];document.getElementById("newPieces").value=p[3];document.getElementById("newMrp").value=state.mrp[code]||"";document.getElementById("formTitle").textContent="Edit Product";document.getElementById("saveProdBtn").textContent="Update Product";document.getElementById("productMessage").textContent="";document.getElementById("newCode").scrollIntoView({block:"center"})}
@@ -598,6 +717,255 @@ function calculate(){try{let s=calcExpr.replace(/[+−×÷.]+$/,"");if(!s)return
 document.getElementById("repDate").value=curDate();document.getElementById("repUser").value=state.user||"";
 picker();renderSelected();summary();
 </script>
+
+<script>
+const OF=(function(){
+const K='order_form_v1';
+let F={ccode:'',cname:'',ccity:'',rows:[]};
+try{
+  const s=JSON.parse(localStorage.getItem(K)||'null');
+  if(s&&typeof s==='object'){
+    F.ccode=String(s.ccode||'');
+    F.cname=String(s.cname||'');
+    F.ccity=String(s.ccity||'');
+    if(Array.isArray(s.rows))F.rows=s.rows;
+  }
+}catch(e){}
+function $(id){return document.getElementById(id)}
+function save(){try{localStorage.setItem(K,JSON.stringify(F))}catch(e){}}
+function fmtMt(kg){return ((+kg||0)/1000).toFixed(3)}
+function r2(n){return Math.round((+n||0)*100)/100}
+
+function findCust(raw){
+  const q=String(raw||'').trim().toUpperCase();
+  if(!q)return null;
+  let hit=CUSTOMER_MASTER.find(c=>c[0]===q);
+  if(hit)return hit;
+  hit=CUSTOMER_MASTER.find(c=>c[0].endsWith(q)&&q.length>=3);
+  if(hit)return hit;
+  return CUSTOMER_MASTER.find(c=>c[1].toUpperCase().includes(q)||c[2].toUpperCase().includes(q))||null;
+}
+function findProd(raw){
+  const q=String(raw||'').trim().toUpperCase();
+  if(!q)return null;
+  let hit=master.find(p=>p[0].toUpperCase()===q);
+  if(hit)return hit;
+  hit=master.find(p=>p[0].endsWith(q)&&q.length>=3);
+  if(hit)return hit;
+  return master.find(p=>p[1].toUpperCase().includes(q)||sn(p[1]).toUpperCase().includes(q))||null;
+}
+
+function populateDataLists(){
+  const cdl=$('of_cust_dl');
+  if(cdl){
+    cdl.innerHTML=CUSTOMER_MASTER.map(c=>'<option value="'+esc(c[0])+'">'+esc(c[1]+' · '+c[2])+'</option>').join('');
+  }
+  const idl=$('of_item_dl');
+  if(idl){
+    idl.innerHTML=master.map(p=>'<option value="'+esc(p[0])+'">'+esc(p[0].slice(-4)+' · '+sn(p[1])+' ('+fmtMt(p[2])+' MT)')+'</option>').join('');
+  }
+}
+
+function onCustCode(){
+  const raw=$('of_ccode').value;
+  F.ccode=raw;
+  const hit=findCust(raw);
+  const st=$('of_cust_status');
+  if(hit){
+    F.ccode=hit[0];
+    F.cname=hit[1];
+    F.ccity=hit[2];
+    $('of_cname').value=hit[1];
+    $('of_ccity').value=hit[2];
+    if(st){
+      st.className='of-cust-hint';
+      st.textContent='Matched: '+hit[0]+' · '+hit[1]+' ('+hit[2]+')';
+    }
+  }else{
+    if(st){
+      st.className='of-cust-hint warn';
+      st.textContent=raw.trim()?'Custom code entered — type Party Name & City if needed.':'Enter a Ship-To Party Code (e.g. 365503, 365900, 360874) to auto-fill Name & City.';
+    }
+  }
+  save();
+}
+
+function saveMeta(){
+  F.ccode=$('of_ccode').value;
+  F.cname=$('of_cname').value;
+  F.ccity=$('of_ccity').value;
+  save();
+}
+
+function onItemInput(){
+  const p=findProd($('of_icode').value);
+  const q=parseFloat($('of_iqty').value)||0;
+  const box=$('of_iname_box');
+  const mtEl=$('of_live_mt');
+  if(p){
+    box.textContent=p[0].slice(-4)+' · '+sn(p[1])+' ('+fmtMt(p[2])+' MT/box)';
+    const totalKg=q*p[2];
+    mtEl.innerHTML='Metric Tons: <b>'+fmtMt(totalKg)+' MT</b> ('+q+' × '+fmtMt(p[2])+' MT)';
+  }else{
+    box.textContent=$('of_icode').value.trim()?'Item not found':'—';
+    mtEl.innerHTML='Metric Tons: <b>0.000 MT</b>';
+  }
+}
+
+function addRow(){
+  const p=findProd($('of_icode').value);
+  const q=parseFloat($('of_iqty').value);
+  if(!p){alert('సరైన Item Code లేదా Item Name ఎంటర్ చేయండి.');$('of_icode').focus();return}
+  if(!(q>0)){alert('Quantity (Boxes) 0 కంటే ఎక్కువ వేయండి.');$('of_iqty').focus();return}
+  const ex=F.rows.find(r=>r.code===p[0]);
+  if(ex){
+    ex.qty=r2((parseFloat(ex.qty)||0)+q);
+  }else{
+    F.rows.push({code:p[0],qty:r2(q)});
+  }
+  $('of_icode').value='';
+  $('of_iqty').value='';
+  onItemInput();
+  save();
+  renderTable();
+  $('of_icode').focus();
+}
+
+function editRowQty(idx,val){
+  if(!F.rows[idx])return;
+  const q=parseFloat(val);
+  F.rows[idx].qty=isNaN(q)?0:r2(q);
+  save();
+  renderTable();
+}
+
+function delRow(idx){
+  F.rows.splice(idx,1);
+  save();
+  renderTable();
+}
+
+function clearOrder(){
+  if(!F.rows.length&&!F.ccode&&!F.cname&&!F.ccity)return;
+  if(!confirm('Order Form లోని వివరాలు & టేబుల్ క్లియర్ చేయాలా?'))return;
+  F={ccode:'',cname:'',ccity:'',rows:[]};
+  $('of_ccode').value='';
+  $('of_cname').value='';
+  $('of_ccity').value='';
+  $('of_icode').value='';
+  $('of_iqty').value='';
+  onCustCode();
+  onItemInput();
+  save();
+  renderTable();
+}
+
+function renderTable(){
+  const area=$('of_table_area');
+  let totBoxes=0,totKg=0;
+  F.rows.forEach(r=>{
+    const p=master.find(x=>x[0]===r.code);
+    const q=parseFloat(r.qty)||0;
+    totBoxes+=q;
+    if(p)totKg+=q*p[2];
+  });
+  $('of_summary_badge').textContent=F.rows.length+' Items · '+r2(totBoxes)+' Boxes · '+fmtMt(totKg)+' MT';
+
+  if(!F.rows.length){
+    area.innerHTML='<div class="muted" style="padding:14px 4px">ఇంకా ఐటెమ్స్ యాడ్ చేయలేదు. పైన Item Code మరియు Quantity ఎంటర్ చేసి + Add నొక్కండి.</div>';
+    return;
+  }
+
+  const bodyRows=F.rows.map((r,i)=>{
+    const p=master.find(x=>x[0]===r.code);
+    const name=p?sn(p[1]):r.code;
+    const unitKg=p?p[2]:0;
+    const q=parseFloat(r.qty)||0;
+    const rowMt=(q*unitKg)/1000;
+    return '<tr>'+
+      '<td>'+(i+1)+'</td>'+
+      '<td><b>'+esc(r.code.slice(-4))+'</b> <span class="muted">('+esc(r.code)+')</span></td>'+
+      '<td><b>'+esc(name)+'</b></td>'+
+      '<td class="of-num">'+fmtMt(unitKg)+'</td>'+
+      '<td style="text-align:center"><input class="of-qinp" type="number" step="any" min="0" inputmode="decimal" value="'+esc(r.qty)+'" oninput="OF.editRowQty('+i+',this.value)"></td>'+
+      '<td class="of-num" style="color:#15803d">'+rowMt.toFixed(3)+' MT</td>'+
+      '<td style="text-align:center"><button class="red" style="padding:5px 9px;font-size:12px" onclick="OF.delRow('+i+')">✕</button></td>'+
+    '</tr>';
+  }).join('');
+
+  area.innerHTML='<div class="of-tbl-wrap"><table class="oftbl">'+
+    '<thead><tr><th>#</th><th>Code</th><th>Item Name</th><th style="text-align:right">Unit MT</th><th style="text-align:center">Qty (Boxes)</th><th style="text-align:right">Total MT</th><th style="text-align:center">Del</th></tr></thead>'+
+    '<tbody>'+bodyRows+
+    '<tr class="oftot"><td colspan="4">GRAND TOTAL</td><td style="text-align:center">'+r2(totBoxes)+'</td><td class="of-num">'+fmtMt(totKg)+' MT</td><td></td></tr>'+
+    '</tbody></table></div>';
+}
+
+function buildWaText(){
+  const cCode=(F.ccode||'').trim()||'-';
+  const cName=(F.cname||'').trim()||'-';
+  const cCity=(F.ccity||'').trim()||'-';
+  let totBoxes=0,totKg=0;
+  const lines=[
+    '📦 *ORDER DETAILS ('+fmtDate(curDate())+')*',
+    '🏢 *Party Code:* '+cCode,
+    '👤 *Party Name:* '+cName,
+    '📍 *City:* '+cCity,
+    '────────────────────',
+    '*S.No | Code | Item | Qty | MT*'
+  ];
+  F.rows.forEach((r,i)=>{
+    const p=master.find(x=>x[0]===r.code);
+    const name=p?sn(p[1]):r.code;
+    const unitKg=p?p[2]:0;
+    const q=parseFloat(r.qty)||0;
+    const mtVal=(q*unitKg)/1000;
+    totBoxes+=q;
+    totKg+=q*unitKg;
+    lines.push((i+1)+'. `'+r.code.slice(-4)+'` *'+name+'* — *'+q+'* bx = *'+mtVal.toFixed(3)+' MT*');
+  });
+  lines.push('────────────────────');
+  lines.push('*Total Boxes:* '+r2(totBoxes)+' | *Total MT:* *'+fmtMt(totKg)+' MT*');
+  return lines.join('\n');
+}
+
+function copyWa(){
+  if(!F.rows.length){alert('ముందు టేబుల్‌లో కనీసం ఒక ఐటెమ్ యాడ్ చేయండి.');return}
+  const txt=buildWaText();
+  const btn=$('of_copy_btn');
+  const orig=btn.textContent;
+  const done=()=>{btn.textContent='Copied ✓';setTimeout(()=>{btn.textContent=orig},1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,function(){
+      const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done()}catch(e){}ta.remove();
+    });
+  }else{
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done()}catch(e){}ta.remove();
+  }
+}
+
+function shareWa(){
+  if(!F.rows.length){alert('ముందు టేబుల్‌లో కనీసం ఒక ఐటెమ్ యాడ్ చేయండి.');return}
+  const url='https://wa.me/?text='+encodeURIComponent(buildWaText());
+  window.open(url,'_blank','noopener');
+}
+
+function renderAll(){
+  populateDataLists();
+  $('of_ccode').value=F.ccode||'';
+  $('of_cname').value=F.cname||'';
+  $('of_ccity').value=F.ccity||'';
+  if(F.ccode)onCustCode();
+  onItemInput();
+  renderTable();
+}
+
+renderAll();
+return{onCustCode,saveMeta,onItemInput,addRow,editRowQty,delRow,clearOrder,copyWa,shareWa,renderAll};
+})();
+</script>
+
 <script>
 const TN=(function(){
 const K='tonnage_tab_v2',GROUPS=['ALL','PM','GN','MUS','SF','RB','KRUPA'];
@@ -608,7 +976,7 @@ function makeCust(name,po){
     name:name||'Customer 1',
     po:po||'',
     rows:[],
-    vehicles:[{id:Date.now().toString(36)+'v1',num:'',cap:''}]
+    vehicles:[{id:Date.now().toString(36)+'v1',num:'',cap:'',alloc:[]}]
   };
 }
 let D={customers:[makeCust('BANDA MAILRAM','P6512625')],cur:null};
@@ -655,18 +1023,30 @@ function renderCustTabs(){
   $('tn_cust_cnt').textContent=D.customers.length+' customer'+(D.customers.length===1?'':'s');
   $('tn_cust_tabs').innerHTML=D.customers.map((c,i)=>{
     let kg=0;(c.rows||[]).forEach(r=>{const p=master.find(x=>x[0]===r.code),q=parseFloat(r.q)||0;if(p&&q>0)kg+=q*p[2]});
-    const label=c.name||('Customer '+(i+1));
-    return '<button class="tn-ctab'+(c.id===D.cur?' on':'')+'" onclick="TN.pickCust(\''+c.id+'\')">'+esc(label)+' ('+fmtMt(kg)+' MT)</button>';
+    const label=(c.name&&c.name.trim())?c.name.trim():('Customer '+(i+1));
+    return '<button type="button" class="tn-ctab'+(c.id===D.cur?' on':'')+'" onclick="TN.pickCust(\''+c.id+'\')">'+esc(label)+' ('+fmtMt(kg)+' MT)</button>';
   }).join('');
+}
+function syncCustInputs(){
+  const c=cur();
+  const nEl=$('tn_cname'),pEl=$('tn_cpo');
+  if(nEl&&document.activeElement!==nEl)nEl.value=c.name||'';
+  if(pEl&&document.activeElement!==pEl)pEl.value=c.po||'';
+}
+function pickCust(id){
+  D.cur=id;save();
   const c=cur();
   $('tn_cname').value=c.name||'';
   $('tn_cpo').value=c.po||'';
+  renderAll();
 }
-function pickCust(id){D.cur=id;save();renderAll()}
 function newCust(){
   const idx=D.customers.length+1;
   const c=makeCust('Customer '+idx,'');
-  D.customers.push(c);D.cur=c.id;save();renderAll();
+  D.customers.push(c);D.cur=c.id;save();
+  $('tn_cname').value=c.name;
+  $('tn_cpo').value=c.po;
+  renderAll();
   const el=$('tn_cname');if(el){el.focus();el.select()}
 }
 function setCustMeta(){
@@ -706,7 +1086,7 @@ function rmVeh(vi){
 }
 function setVehMeta(vi,field,val){
   const c=cur();if(!c.vehicles[vi])return;
-  c.vehicles[vi][field]=val;save();renderVehs();
+  c.vehicles[vi][field]=val;save();
 }
 function setVehAlloc(vi,code,val){
   const c=cur();const v=c.vehicles[vi];if(!v)return;
@@ -922,11 +1302,12 @@ function copy(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done);
   else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}
 }
-function renderAll(){renderCustTabs();renderVehs();renderGroups();renderItems();renderList()}
+function renderAll(){syncCustInputs();renderCustTabs();renderVehs();renderGroups();renderItems();renderList()}
 renderAll();
 return{setGrp,renderItems,add,setQ,rm,clearCust,copy,renderAll,pickCust,newCust,setCustMeta,addVeh,rmVeh,setVehMeta,setVehAlloc,autoPlan,allotToVeh,goOrderLoad};
 })();
 </script>
+
 <script>
 const PL=(function(){
 const K='planner';let st={t:'',r:''},last='pl_t';
@@ -956,6 +1337,7 @@ $('pl_t').value=st.t;$('pl_r').value=st.r;calc();
 return{calc,ins,foc,clear};
 })();
 </script>
+
 <script>
 const OL=(function(){
 const K='orderload';let D={orders:[],cur:null},A=null;
@@ -1155,6 +1537,7 @@ syncTop();render();
 return{newOrder:newOrder,pick:pick,meta:meta,delOrder:delOrder,search:search,add:add,rm:rm,sel:sel,key:key,clr:clr,copy:copy,text:text,weights:weights,items:orderItems,qaRead:qaRead,qaNote:qaNote,qaQty:qaQty,qaDel:qaDel,qaAdd:qaAdd,openForCustomer:openForCustomer};
 })();
 </script>
+
 <script>
 const CF=(function(){
 const box=document.getElementById('calcFloat'),btn=document.getElementById('calcBtn'),hd=document.getElementById('calcDrag');
@@ -1169,6 +1552,7 @@ hd.addEventListener('pointercancel',function(){drag=false});
 return{open:open,close:close,toggle:toggle};
 })();
 </script>
+
 <script>
 const SC=(function(){
 function $(i){return document.getElementById(i)}
@@ -1211,6 +1595,7 @@ document.addEventListener('focusin',function(e){
 return{sel:sel,key:key,sync:sync};
 })();
 </script>
+
 <script>
 const VP=(function(){
 const K='vplan';let items=[],vehs=[{n:'Vehicle 1',c:'',lines:[]},{n:'Vehicle 2',c:'',lines:[]}],act=0;
@@ -1400,6 +1785,7 @@ const tb=document.querySelector('[data-tab=vehicle]');if(tb)tb.addEventListener(
 return{calc:calc,refresh:refresh,fromOrder:fromOrder,clear:clear,rm:rm,setQ:setQ,setA:setA,sign:sign,search:search,add:add,clearItems:clearItems,vname:vname,vcap:vcap,addVeh:addVeh,rmVeh:rmVeh,auto:auto,addLine:addLine,rmLine:rmLine,setLine:setLine,rest:rest,fit:fit,selVeh:selVeh};
 })();
 </script>
+
 <script>
 const NT=(function(){
 const K='ordernote',box=document.getElementById('noteFloat'),ta=document.getElementById('noteText'),hd=document.getElementById('noteDrag'),msg=document.getElementById('noteMsg');
@@ -1427,6 +1813,7 @@ hd.addEventListener('pointercancel',function(){drag=false});
 return{open:open,close:close,toggle:toggle,min:min,save:save,clear:clear,paste:paste};
 })();
 </script>
+
 <style>
 .bigres{background:#e8f2fe;border-radius:12px;padding:14px;text-align:center;margin-top:12px}
 .bigres b{display:block;font-size:30px;color:#1769aa;margin-top:4px}
@@ -1438,6 +1825,7 @@ return{open:open,close:close,toggle:toggle,min:min,save:save,clear:clear,paste:p
 .pmtab th:first-child,.pmtab td:first-child{text-align:left}
 .pmtab th{color:#64748b;font-size:11px}
 </style>
+
 <script>
 (function(){
 function $(i){return document.getElementById(i)}
