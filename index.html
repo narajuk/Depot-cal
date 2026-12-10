@@ -308,7 +308,10 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
 <strong>Customer / Location Tabs</strong>
+<div style="display:flex;align-items:center;gap:8px">
 <span class="muted" id="tn_cust_cnt"></span>
+<button class="purple" style="padding:7px 11px;font-size:12px" onclick="TN.goOrderLoad()">Order Loading →</button>
+</div>
 </div>
 <div class="tn-cust-bar" id="tn_cust_tabs"></div>
 <div class="row">
@@ -414,7 +417,14 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 </div></div>
 </div></section>
 <section id="report" class="panel">
-<div class="card"><div class="row"><h2 style="margin:0;flex:2">Stock Report</h2><button onclick="exportCSV()">Export CSV</button><button class="secondary" onclick="window.print()">Print</button></div><div id="reportContent"></div></div>
+<div class="card">
+<div class="row"><h2 style="margin:0;flex:2">Stock Report</h2><button onclick="exportCSV()">Export CSV</button><button class="secondary" onclick="window.print()">Print</button></div>
+<div id="reportContent"></div>
+<div class="no-print" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<span class="muted">పూర్తిగా చెక్ చేసుకున్న తర్వాత అన్ని కౌంట్స్, టార్గెట్ బాక్సులు, లూజ్ పీసులు క్లియర్ చేయడానికి:</span>
+<button class="red" onclick="allClearData()">All Clear (Reset All Data)</button>
+</div>
+</div>
 </section>
 <section id="products" class="panel">
 <div class="card">
@@ -434,7 +444,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 </section>
 <section id="settings" class="panel">
 <div class="card"><h2 style="margin-top:0">Product Visibility</h2><p class="muted">Choose which products appear in your counting screen. Hidden products and their saved counts are retained.</p><div class="row"><input id="settingsSearch" placeholder="Find product..." oninput="settingsList()"><button class="secondary" onclick="allProducts(true)">Select All</button><button class="secondary" onclick="allProducts(false)">Deselect All</button></div><div id="settingsList"></div></div>
-<div class="card"><strong>Offline data</strong><p class="muted">Your entries and MRP values are stored in this browser on this device. Export CSV regularly as a backup. Clearing browser data may erase saved entries.</p><button class="red" onclick="resetData()">Clear All Saved Counts</button></div>
+<div class="card"><strong>Offline data</strong><p class="muted">Your entries, targets, loose pieces and MRP values are stored in this browser on this device. Export CSV regularly as a backup. Clearing browser data may erase saved entries.</p><div class="row" style="margin-top:8px"><button class="red" onclick="allClearData()">All Clear (Counts, Targets & MRP)</button><button class="secondary" onclick="resetData()">Clear Counts Only (Keep MRP)</button></div></div>
 </section>
 </div><footer>Depot Stock Counting · Offline-ready · Editable product master list</footer>
 <script>
@@ -556,7 +566,20 @@ function customProductList(){
  const list=master.filter(p=>!q||p[0].toLowerCase().includes(q)||p[1].toLowerCase().includes(q)||sn(p[1]).toLowerCase().includes(q));
  document.getElementById("customProductList").innerHTML=list.length?list.map(p=>`<div class="reportrow"><span><b>${p[0].slice(-4)}</b> (${p[0]}) · ${sn(p[1])}<br><small>${p[2].toFixed(3)} KG/box · ${p[3]} pcs/box${getMrp(p[0])?" · MRP "+money(getMrp(p[0])):""}</small></span><span class="no-print" style="display:flex;gap:6px;flex:0 0 auto"><button class="secondary" onclick="startEdit('${p[0]}')">Edit</button><button class="red" onclick="deleteProduct('${p[0]}')">Delete</button></span></div>`).join(""):'<p class="muted">No products found.</p>';
 }
-function resetData(){if(confirm("Delete all saved counting lines and selected products? (MRP values are kept)")){state={counts:{},selected:[],hidden:[],mrp:state.mrp||{},recount:{},target:state.target||{},loose:{},date:state.date||"",user:state.user||""};save();renderSelected();settingsList()}}
+function allClearData(){
+ if(confirm("All Clear: కౌంటింగ్ లైన్లు, టార్గెట్ బాక్సులు, లూజ్ పీసులు, MRP అన్నీ పూర్తిగా క్లియర్ చేయాలా?")){
+  scCur=null;
+  state={counts:{},selected:[],hidden:[],mrp:{},recount:{},target:{},loose:{},date:state.date||"",user:state.user||"",collapsed:false};
+  save();picker();renderSelected();settingsList();
+ }
+}
+function resetData(){
+ if(confirm("Delete all saved counting lines, targets and loose pieces? (MRP values are kept)")){
+  scCur=null;
+  state={counts:{},selected:[],hidden:[],mrp:state.mrp||{},recount:{},target:{},loose:{},date:state.date||"",user:state.user||"",collapsed:false};
+  save();picker();renderSelected();settingsList();
+ }
+}
 let calcExpr="";const OPS="+−×÷";
 function evalExpr(s){s=s.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/(\d+\.?\d*)%/g,"($1/100)");if(!/^[0-9.+*\/() -]+$/.test(s))throw 0;let v=Function('"use strict";return ('+s+')')();if(!Number.isFinite(v))throw 0;return Number(v.toFixed(8))}
 function preview(){let s=calcExpr.replace(/[+−×÷.]+$/,"");if(!/[+−×÷%]/.test(s.replace(/^−/,"")))return "";try{return String(evalExpr(s)).replace("-","−")}catch(e){return ""}}
@@ -659,6 +682,14 @@ function clearCust(){
   c.rows=[];
   c.vehicles.forEach(v=>{v.alloc=[]});
   save();renderAll();
+}
+function goOrderLoad(){
+  const c=cur();
+  const cname=(c&&c.name||'').trim();
+  if(cname&&typeof OL!=='undefined'&&typeof OL.openForCustomer==='function'){
+    OL.openForCustomer(cname,c.po||'');
+  }
+  tab('orderload');
 }
 
 function addVeh(){
@@ -849,10 +880,6 @@ function renderList(){
   const box=$('tn_list');
   const rows=c.rows||[];
   if(!rows.length){box.innerHTML='<div class="muted">Tap any item above to add it and enter quantity.</div>';updateTotals();return}
-  const vehBtns=(c.vehicles||[]).map((v,vi)=>{
-    const lbl=v.num?v.num:('V'+(vi+1));
-    return '<button class="secondary" style="padding:6px 9px;font-size:12px" onclick="TN.allotToVeh(\''+rows[0].code+'\','+vi+')">→ '+esc(lbl)+'</button>';
-  });
   box.innerHTML=rows.map((r,idx)=>{
     const p=master.find(x=>x[0]===r.code);
     const name=p?sn(p[1]):r.code,w=p?p[2]:0,q=parseFloat(r.q)||0;
@@ -897,7 +924,7 @@ function copy(){
 }
 function renderAll(){renderCustTabs();renderVehs();renderGroups();renderItems();renderList()}
 renderAll();
-return{setGrp,renderItems,add,setQ,rm,clearCust,copy,renderAll,pickCust,newCust,setCustMeta,addVeh,rmVeh,setVehMeta,setVehAlloc,autoPlan,allotToVeh};
+return{setGrp,renderItems,add,setQ,rm,clearCust,copy,renderAll,pickCust,newCust,setCustMeta,addVeh,rmVeh,setVehMeta,setVehAlloc,autoPlan,allotToVeh,goOrderLoad};
 })();
 </script>
 <script>
@@ -950,6 +977,19 @@ function mt(kg){return (kg/1000).toFixed(3)+' MT'}
 function mrpOf(it){const m=parseFloat(it.mrp);if(m>0)return m;const d=+state.mrp[it.code];return d>0?d:0}
 function weights(){return D.orders.map(function(o){let kg=0;o.items.forEach(function(it){const c=calcItem(it),p=prod(it.code);kg+=c.ord*(p?p[2]:0)});return{id:o.id,label:(o.no||'(no number)')+(o.cu?' · '+o.cu:''),kg:kg}})}
 function syncTop(){const o=cur();$('ol_no').value=o?o.no:'';$('ol_cu').value=o?o.cu:''}
+function openForCustomer(cname,po){
+  const target=String(cname||'').trim();
+  if(!target)return;
+  const existing=D.orders.find(o=>String(o.cu||'').trim().toLowerCase()===target.toLowerCase());
+  if(existing){
+    D.cur=existing.id;
+  }else{
+    const o={id:Date.now().toString(36),no:po||'',cu:target,date:todayStr(),items:[]};
+    D.orders.unshift(o);
+    D.cur=o.id;
+  }
+  A=null;save();syncTop();render();
+}
 function render(){
   const o=cur();
   $('ol_sel').innerHTML=D.orders.length?D.orders.map(x=>'<option value="'+x.id+'"'+(x.id===D.cur?' selected':'')+'>'+esc((x.no||'(no number)')+(x.cu?' · '+x.cu:''))+'</option>').join(''):'<option value="">No orders yet</option>';
@@ -1103,7 +1143,7 @@ function copy(){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fb(t,done)})}else fb(t,done);
 }
 syncTop();render();
-return{newOrder:newOrder,pick:pick,meta:meta,delOrder:delOrder,search:search,add:add,rm:rm,sel:sel,key:key,clr:clr,copy:copy,text:text,weights:weights,items:orderItems,qaRead:qaRead,qaNote:qaNote,qaQty:qaQty,qaDel:qaDel,qaAdd:qaAdd};
+return{newOrder:newOrder,pick:pick,meta:meta,delOrder:delOrder,search:search,add:add,rm:rm,sel:sel,key:key,clr:clr,copy:copy,text:text,weights:weights,items:orderItems,qaRead:qaRead,qaNote:qaNote,qaQty:qaQty,qaDel:qaDel,qaAdd:qaAdd,openForCustomer:openForCustomer};
 })();
 </script>
 <script>
