@@ -253,6 +253,11 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 #of .of-qinp{width:84px;padding:6px 8px;text-align:center;font-weight:700;font-size:14px}
 #of .of-cust-hint{font-size:12px;margin-top:5px;font-weight:700;color:#15803d}
 #of .of-cust-hint.warn{color:#b45309}
+#of .of-saved-card{border:1px solid #cbd5e1;border-radius:10px;padding:11px;margin-top:9px;background:#f8fafc}
+#of .of-saved-card.active{border:2px solid #1769aa;background:#eff6ff}
+#of .of-saved-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+#of .of-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#dbeafe;color:#1e40af}
+#of .of-badge.shared{background:#dcfce7;color:#166534}
 </style></head>
 <body>
 <header><h1>Depot Stock Counting</h1><p>Stock counting · Order loading · Vehicle planning · Tonnage · Freight · Price match</p></header>
@@ -311,17 +316,24 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <section id="orderform" class="panel"><div id="of">
 <div class="of-banner">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-<div><div style="font-size:18px;font-weight:700">Customer Order Form & MT Table</div><div style="font-size:12px;opacity:.85">Customer Code → Name & City · Item Code → Name + Qty → Metric Tons (MT) · WhatsApp Ready</div></div>
+<div>
+<div style="font-size:18px;font-weight:700">Customer Order Form & MT Table</div>
+<div style="font-size:12px;opacity:.85" id="of_active_banner">Active Draft · Each order saves separately in Saved Orders below</div>
+</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap">
+<button class="purple" onclick="OF.startNewOrder()">+ New Order</button>
 <button class="green" id="of_copy_btn" onclick="OF.copyWa()">Copy for WhatsApp</button>
 <button class="secondary" onclick="OF.shareWa()">WhatsApp Share</button>
-<button class="red" onclick="OF.clearOrder()">Clear</button>
+<button class="red" onclick="OF.clearCurrentForm()">Clear Form</button>
 </div>
 </div>
 </div>
 
 <div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
 <strong>1. Party / Customer Details</strong>
+<span class="of-badge" id="of_draft_id_badge">Draft</span>
+</div>
 <div class="of-grid3" style="margin-top:8px">
 <div>
 <label style="margin-top:0">Ship-To Party Code</label>
@@ -365,10 +377,23 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-<strong>3. Order Table</strong>
+<strong>3. Current Order Table</strong>
 <span class="muted" id="of_summary_badge">0 Items · 0 Boxes · 0.000 MT</span>
 </div>
 <div id="of_table_area"></div>
+<div class="row" style="margin-top:12px">
+<button class="green" onclick="OF.saveAndNew()">Save & Start Next Order</button>
+<button class="secondary" onclick="OF.shareAndNew()">Share on WhatsApp & Next Order</button>
+</div>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<strong>4. Saved Orders History (Separate Orders)</strong>
+<span class="muted" id="of_saved_count">0 saved orders</span>
+</div>
+<p class="muted" style="margin:4px 0 8px">Every order is saved separately. Tap <b>View / Edit</b> on any order below to open, inspect, copy, or share it anytime without losing other orders.</p>
+<div id="of_saved_list"></div>
 </div>
 </div></section>
 
@@ -409,7 +434,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <strong>1. Vehicles for This Customer</strong>
 <button class="green" onclick="TN.addVeh()">+ Add Vehicle</button>
 </div>
-<p class="muted" style="margin:4px 0 8px">ఒకే కస్టమర్‌కు 1, 2 లేదా 3 వెహికల్స్ యాడ్ చేసుకోవచ్చు. ప్రతి వెహికల్ నెంబర్ మరియు కెపాసిటీ (MT) వేసి ప్లాన్ చేయండి.</p>
+<p class="muted" style="margin:4px 0 8px">Add 1, 2, or more vehicles for a single customer. Enter each vehicle number and capacity (MT) to plan loads.</p>
 <div id="tn_vehs"></div>
 </div>
 
@@ -509,7 +534,7 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
 <div class="row"><h2 style="margin:0;flex:2">Stock Report</h2><button onclick="exportCSV()">Export CSV</button><button class="secondary" onclick="window.print()">Print</button></div>
 <div id="reportContent"></div>
 <div class="no-print" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-<span class="muted">పూర్తిగా చెక్ చేసుకున్న తర్వాత అన్ని కౌంట్స్, టార్గెట్ బాక్సులు, లూజ్ పీసులు క్లియర్ చేయడానికి:</span>
+<span class="muted">After verifying the report, clear all counts, target boxes, and loose pieces:</span>
 <button class="red" onclick="allClearData()">All Clear (Reset All Data)</button>
 </div>
 </div>
@@ -686,7 +711,7 @@ function customProductList(){
  document.getElementById("customProductList").innerHTML=list.length?list.map(p=>`<div class="reportrow"><span><b>${p[0].slice(-4)}</b> (${p[0]}) · ${sn(p[1])}<br><small>${p[2].toFixed(3)} KG/box · ${p[3]} pcs/box${getMrp(p[0])?" · MRP "+money(getMrp(p[0])):""}</small></span><span class="no-print" style="display:flex;gap:6px;flex:0 0 auto"><button class="secondary" onclick="startEdit('${p[0]}')">Edit</button><button class="red" onclick="deleteProduct('${p[0]}')">Delete</button></span></div>`).join(""):'<p class="muted">No products found.</p>';
 }
 function allClearData(){
- if(confirm("All Clear: కౌంటింగ్ లైన్లు, టార్గెట్ బాక్సులు, లూజ్ పీసులు, MRP అన్నీ పూర్తిగా క్లియర్ చేయాలా?")){
+ if(confirm("All Clear: Clear all counting lines, target boxes, loose pieces, and MRP values?")){
   scCur=null;
   state={counts:{},selected:[],hidden:[],mrp:{},recount:{},target:{},loose:{},date:state.date||"",user:state.user||"",collapsed:false};
   save();picker();renderSelected();settingsList();
@@ -720,19 +745,43 @@ picker();renderSelected();summary();
 
 <script>
 const OF=(function(){
-const K='order_form_v1';
-let F={ccode:'',cname:'',ccity:'',rows:[]};
+const K='order_form_v2';
+function newId(){return 'ORD-'+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).toUpperCase().slice(2,4)}
+function blankOrder(){return {id:newId(),ccode:'',cname:'',ccity:'',rows:[],status:'Draft',updatedAt:nowStr()}}
+function nowStr(){const d=new Date();return fmtDate(todayStr())+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}
+
+let store={activeId:null,orders:[]};
 try{
   const s=JSON.parse(localStorage.getItem(K)||'null');
-  if(s&&typeof s==='object'){
-    F.ccode=String(s.ccode||'');
-    F.cname=String(s.cname||'');
-    F.ccity=String(s.ccity||'');
-    if(Array.isArray(s.rows))F.rows=s.rows;
+  if(s&&Array.isArray(s.orders)&&s.orders.length){
+    store=s;
+    if(!store.orders.some(o=>o.id===store.activeId))store.activeId=store.orders[0].id;
+  }else{
+    const legacy=JSON.parse(localStorage.getItem('order_form_v1')||'null');
+    if(legacy&&(legacy.ccode||legacy.cname||legacy.ccity||(Array.isArray(legacy.rows)&&legacy.rows.length))){
+      const migrated={id:newId(),ccode:String(legacy.ccode||''),cname:String(legacy.cname||''),ccity:String(legacy.ccity||''),rows:Array.isArray(legacy.rows)?legacy.rows:[],status:'Saved',updatedAt:nowStr()};
+      store={activeId:migrated.id,orders:[migrated]};
+    }else{
+      const first=blankOrder();
+      store={activeId:first.id,orders:[first]};
+    }
   }
-}catch(e){}
+}catch(e){
+  const first=blankOrder();
+  store={activeId:first.id,orders:[first]};
+}
+
 function $(id){return document.getElementById(id)}
-function save(){try{localStorage.setItem(K,JSON.stringify(F))}catch(e){}}
+function curOrder(){
+  let o=store.orders.find(x=>x.id===store.activeId);
+  if(!o){
+    o=blankOrder();
+    store.orders.unshift(o);
+    store.activeId=o.id;
+  }
+  return o;
+}
+function save(){try{localStorage.setItem(K,JSON.stringify(store))}catch(e){}}
 function fmtMt(kg){return ((+kg||0)/1000).toFixed(3)}
 function r2(n){return Math.round((+n||0)*100)/100}
 
@@ -767,6 +816,7 @@ function populateDataLists(){
 }
 
 function onCustCode(){
+  const F=curOrder();
   const raw=$('of_ccode').value;
   F.ccode=raw;
   const hit=findCust(raw);
@@ -787,14 +837,19 @@ function onCustCode(){
       st.textContent=raw.trim()?'Custom code entered — type Party Name & City if needed.':'Enter a Ship-To Party Code (e.g. 365503, 365900, 360874) to auto-fill Name & City.';
     }
   }
+  F.updatedAt=nowStr();
   save();
+  renderSavedOrders();
 }
 
 function saveMeta(){
+  const F=curOrder();
   F.ccode=$('of_ccode').value;
   F.cname=$('of_cname').value;
   F.ccity=$('of_ccity').value;
+  F.updatedAt=nowStr();
   save();
+  renderSavedOrders();
 }
 
 function onItemInput(){
@@ -813,66 +868,166 @@ function onItemInput(){
 }
 
 function addRow(){
+  const F=curOrder();
   const p=findProd($('of_icode').value);
   const q=parseFloat($('of_iqty').value);
-  if(!p){alert('సరైన Item Code లేదా Item Name ఎంటర్ చేయండి.');$('of_icode').focus();return}
-  if(!(q>0)){alert('Quantity (Boxes) 0 కంటే ఎక్కువ వేయండి.');$('of_iqty').focus();return}
+  if(!p){alert('Please enter a valid Item Code or Item Name.');$('of_icode').focus();return}
+  if(!(q>0)){alert('Please enter a Quantity (Boxes) greater than 0.');$('of_iqty').focus();return}
   const ex=F.rows.find(r=>r.code===p[0]);
   if(ex){
     ex.qty=r2((parseFloat(ex.qty)||0)+q);
   }else{
     F.rows.push({code:p[0],qty:r2(q)});
   }
+  if(F.status==='Draft')F.status='Saved';
+  F.updatedAt=nowStr();
   $('of_icode').value='';
   $('of_iqty').value='';
   onItemInput();
   save();
   renderTable();
+  renderSavedOrders();
   $('of_icode').focus();
 }
 
 function editRowQty(idx,val){
+  const F=curOrder();
   if(!F.rows[idx])return;
   const q=parseFloat(val);
   F.rows[idx].qty=isNaN(q)?0:r2(q);
+  F.updatedAt=nowStr();
   save();
   renderTable();
+  renderSavedOrders();
 }
 
 function delRow(idx){
+  const F=curOrder();
   F.rows.splice(idx,1);
+  F.updatedAt=nowStr();
   save();
   renderTable();
+  renderSavedOrders();
 }
 
-function clearOrder(){
+function clearCurrentForm(){
+  const F=curOrder();
   if(!F.rows.length&&!F.ccode&&!F.cname&&!F.ccity)return;
-  if(!confirm('Order Form లోని వివరాలు & టేబుల్ క్లియర్ చేయాలా?'))return;
-  F={ccode:'',cname:'',ccity:'',rows:[]};
-  $('of_ccode').value='';
-  $('of_cname').value='';
-  $('of_ccity').value='';
-  $('of_icode').value='';
-  $('of_iqty').value='';
-  onCustCode();
-  onItemInput();
+  if(!confirm('Clear the fields and items in the current form? (Other saved orders will not be affected)'))return;
+  F.ccode='';
+  F.cname='';
+  F.ccity='';
+  F.rows=[];
+  F.status='Draft';
+  F.updatedAt=nowStr();
   save();
-  renderTable();
+  renderAll();
+}
+
+function startNewOrder(){
+  const cur=curOrder();
+  const hasData=Boolean((cur.ccode||'').trim()||(cur.cname||'').trim()||(cur.ccity||'').trim()||cur.rows.length);
+  if(hasData&&cur.status==='Draft')cur.status='Saved';
+  const emptyExisting=store.orders.find(o=>!(o.ccode||'').trim()&&!(o.cname||'').trim()&&!(o.ccity||'').trim()&&!o.rows.length);
+  if(emptyExisting){
+    store.activeId=emptyExisting.id;
+  }else{
+    const fresh=blankOrder();
+    store.orders.unshift(fresh);
+    store.activeId=fresh.id;
+  }
+  save();
+  renderAll();
+  $('of_ccode').focus();
+}
+
+function saveAndNew(){
+  const F=curOrder();
+  if(!F.rows.length&&!(F.cname||'').trim()&&!(F.ccode||'').trim()){
+    alert('Please enter customer or item details before saving.');
+    return;
+  }
+  F.status='Saved';
+  F.updatedAt=nowStr();
+  save();
+  startNewOrder();
+}
+
+function shareAndNew(){
+  const F=curOrder();
+  if(!F.rows.length){
+    alert('Please add at least one item to the order table before sharing.');
+    return;
+  }
+  F.status='Shared';
+  F.updatedAt=nowStr();
+  const txt=buildWaText(F);
+  save();
+  const url='https://wa.me/?text='+encodeURIComponent(txt);
+  window.open(url,'_blank','noopener');
+  startNewOrder();
+}
+
+function loadSavedOrder(id){
+  const found=store.orders.find(o=>o.id===id);
+  if(!found)return;
+  store.activeId=found.id;
+  save();
+  renderAll();
+  $('of').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function copySavedOrder(id){
+  const found=store.orders.find(o=>o.id===id);
+  if(!found||!found.rows.length){alert('This order has no items to copy.');return}
+  copyTextToClipboard(buildWaText(found),function(){alert('Order '+found.id+' copied for WhatsApp.')});
+}
+
+function shareSavedOrder(id){
+  const found=store.orders.find(o=>o.id===id);
+  if(!found||!found.rows.length){alert('This order has no items to share.');return}
+  found.status='Shared';
+  found.updatedAt=nowStr();
+  save();
+  renderSavedOrders();
+  window.open('https://wa.me/?text='+encodeURIComponent(buildWaText(found)),'_blank','noopener');
+}
+
+function deleteSavedOrder(id){
+  const found=store.orders.find(o=>o.id===id);
+  if(!found)return;
+  if(!confirm('Delete saved order '+(found.cname||found.id)+'?'))return;
+  store.orders=store.orders.filter(o=>o.id!==id);
+  if(!store.orders.length){
+    const fresh=blankOrder();
+    store.orders.push(fresh);
+    store.activeId=fresh.id;
+  }else if(store.activeId===id){
+    store.activeId=store.orders[0].id;
+  }
+  save();
+  renderAll();
+}
+
+function orderStats(order){
+  let boxes=0,kg=0;
+  (order.rows||[]).forEach(r=>{
+    const p=master.find(x=>x[0]===r.code);
+    const q=parseFloat(r.qty)||0;
+    boxes+=q;
+    if(p)kg+=q*p[2];
+  });
+  return {items:(order.rows||[]).length,boxes:r2(boxes),kg};
 }
 
 function renderTable(){
+  const F=curOrder();
   const area=$('of_table_area');
-  let totBoxes=0,totKg=0;
-  F.rows.forEach(r=>{
-    const p=master.find(x=>x[0]===r.code);
-    const q=parseFloat(r.qty)||0;
-    totBoxes+=q;
-    if(p)totKg+=q*p[2];
-  });
-  $('of_summary_badge').textContent=F.rows.length+' Items · '+r2(totBoxes)+' Boxes · '+fmtMt(totKg)+' MT';
+  const st=orderStats(F);
+  $('of_summary_badge').textContent=st.items+' Items · '+st.boxes+' Boxes · '+fmtMt(st.kg)+' MT';
 
   if(!F.rows.length){
-    area.innerHTML='<div class="muted" style="padding:14px 4px">ఇంకా ఐటెమ్స్ యాడ్ చేయలేదు. పైన Item Code మరియు Quantity ఎంటర్ చేసి + Add నొక్కండి.</div>';
+    area.innerHTML='<div class="muted" style="padding:14px 4px">No items added to this order yet. Enter an Item Code and Quantity above, then tap + Add.</div>';
     return;
   }
 
@@ -896,17 +1051,58 @@ function renderTable(){
   area.innerHTML='<div class="of-tbl-wrap"><table class="oftbl">'+
     '<thead><tr><th>#</th><th>Code</th><th>Item Name</th><th style="text-align:right">Unit MT</th><th style="text-align:center">Qty (Boxes)</th><th style="text-align:right">Total MT</th><th style="text-align:center">Del</th></tr></thead>'+
     '<tbody>'+bodyRows+
-    '<tr class="oftot"><td colspan="4">GRAND TOTAL</td><td style="text-align:center">'+r2(totBoxes)+'</td><td class="of-num">'+fmtMt(totKg)+' MT</td><td></td></tr>'+
+    '<tr class="oftot"><td colspan="4">GRAND TOTAL</td><td style="text-align:center">'+st.boxes+'</td><td class="of-num">'+fmtMt(st.kg)+' MT</td><td></td></tr>'+
     '</tbody></table></div>';
 }
 
-function buildWaText(){
+function renderSavedOrders(){
+  const listEl=$('of_saved_list');
+  const cntEl=$('of_saved_count');
+  const nonEmpty=store.orders.filter(o=>(o.ccode||'').trim()||(o.cname||'').trim()||(o.ccity||'').trim()||(o.rows&&o.rows.length));
+  if(cntEl)cntEl.textContent=nonEmpty.length+' saved order'+(nonEmpty.length===1?'':'s');
+  if(!listEl)return;
+  if(!nonEmpty.length){
+    listEl.innerHTML='<div class="muted" style="padding:8px 2px">No saved orders yet. Once you add customer or item details, your order appears here automatically.</div>';
+    return;
+  }
+  listEl.innerHTML=nonEmpty.map(o=>{
+    const st=orderStats(o);
+    const isAct=o.id===store.activeId;
+    const title=(o.cname&&o.cname.trim())?o.cname.trim():(o.ccode?('Party '+o.ccode):'Unnamed Customer');
+    const sub=[o.ccode?('Code: '+o.ccode):'',o.ccity||'',o.updatedAt||''].filter(Boolean).join(' · ');
+    const itemsPreview=(o.rows||[]).slice(0,4).map(r=>{
+      const p=master.find(x=>x[0]===r.code);
+      return (p?sn(p[1]):r.code)+': '+r.qty+' bx';
+    }).join(' | ')+(o.rows.length>4?' (+'+(o.rows.length-4)+' more)':'');
+    return '<div class="of-saved-card'+(isAct?' active':'')+'">'+
+      '<div class="of-saved-top">'+
+        '<div><b>'+esc(title)+'</b> <span class="muted">('+esc(o.id)+')</span><div class="muted">'+esc(sub)+'</div></div>'+
+        '<div style="display:flex;gap:6px;align-items:center">'+
+          (isAct?'<span class="of-badge">Active</span>':'')+
+          '<span class="of-badge'+(o.status==='Shared'?' shared':'')+'">'+esc(o.status||'Saved')+'</span>'+
+        '</div>'+
+      '</div>'+
+      '<div style="margin-top:6px;font-size:13px;font-weight:700;color:#0f2a43">'+st.items+' Items · '+st.boxes+' Boxes · '+fmtMt(st.kg)+' MT</div>'+
+      (itemsPreview?'<div class="muted" style="margin-top:3px">'+esc(itemsPreview)+'</div>':'')+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+
+        '<button class="secondary" style="padding:6px 10px;font-size:12px" onclick="OF.loadSavedOrder(\''+esc(o.id)+'\')">View / Edit</button>'+
+        '<button class="secondary" style="padding:6px 10px;font-size:12px" onclick="OF.copySavedOrder(\''+esc(o.id)+'\')">Copy</button>'+
+        '<button class="green" style="padding:6px 10px;font-size:12px" onclick="OF.shareSavedOrder(\''+esc(o.id)+'\')">WhatsApp</button>'+
+        '<button class="red" style="padding:6px 10px;font-size:12px" onclick="OF.deleteSavedOrder(\''+esc(o.id)+'\')">Delete</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function buildWaText(orderObj){
+  const F=orderObj||curOrder();
   const cCode=(F.ccode||'').trim()||'-';
   const cName=(F.cname||'').trim()||'-';
   const cCity=(F.ccity||'').trim()||'-';
   let totBoxes=0,totKg=0;
   const lines=[
     '📦 *ORDER DETAILS ('+fmtDate(curDate())+')*',
+    '🆔 *Order Ref:* '+F.id,
     '🏢 *Party Code:* '+cCode,
     '👤 *Party Name:* '+cName,
     '📍 *City:* '+cCity,
@@ -928,12 +1124,7 @@ function buildWaText(){
   return lines.join('\n');
 }
 
-function copyWa(){
-  if(!F.rows.length){alert('ముందు టేబుల్‌లో కనీసం ఒక ఐటెమ్ యాడ్ చేయండి.');return}
-  const txt=buildWaText();
-  const btn=$('of_copy_btn');
-  const orig=btn.textContent;
-  const done=()=>{btn.textContent='Copied ✓';setTimeout(()=>{btn.textContent=orig},1600)};
+function copyTextToClipboard(txt,done){
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(txt).then(done,function(){
       const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
@@ -945,24 +1136,49 @@ function copyWa(){
   }
 }
 
+function copyWa(){
+  const F=curOrder();
+  if(!F.rows.length){alert('Please add at least one item to the order table first.');return}
+  const txt=buildWaText(F);
+  const btn=$('of_copy_btn');
+  const orig=btn.textContent;
+  copyTextToClipboard(txt,function(){btn.textContent='Copied ✓';setTimeout(()=>{btn.textContent=orig},1600)});
+}
+
 function shareWa(){
-  if(!F.rows.length){alert('ముందు టేబుల్‌లో కనీసం ఒక ఐటెమ్ యాడ్ చేయండి.');return}
-  const url='https://wa.me/?text='+encodeURIComponent(buildWaText());
+  const F=curOrder();
+  if(!F.rows.length){alert('Please add at least one item to the order table first.');return}
+  F.status='Shared';
+  F.updatedAt=nowStr();
+  save();
+  renderSavedOrders();
+  const url='https://wa.me/?text='+encodeURIComponent(buildWaText(F));
   window.open(url,'_blank','noopener');
 }
 
 function renderAll(){
+  const F=curOrder();
   populateDataLists();
+  const badge=$('of_draft_id_badge');
+  if(badge)badge.textContent=F.id+' · '+(F.status||'Draft');
   $('of_ccode').value=F.ccode||'';
   $('of_cname').value=F.cname||'';
   $('of_ccity').value=F.ccity||'';
   if(F.ccode)onCustCode();
+  else{
+    const st=$('of_cust_status');
+    if(st){
+      st.className='of-cust-hint warn';
+      st.textContent='Enter a Ship-To Party Code (e.g. 365503, 365900, 360874) to auto-fill Name & City.';
+    }
+  }
   onItemInput();
   renderTable();
+  renderSavedOrders();
 }
 
 renderAll();
-return{onCustCode,saveMeta,onItemInput,addRow,editRowQty,delRow,clearOrder,copyWa,shareWa,renderAll};
+return{onCustCode,saveMeta,onItemInput,addRow,editRowQty,delRow,clearCurrentForm,startNewOrder,saveAndNew,shareAndNew,loadSavedOrder,copySavedOrder,shareSavedOrder,deleteSavedOrder,copyWa,shareWa,renderAll};
 })();
 </script>
 
@@ -1652,7 +1868,7 @@ function drawLines(){
   if(!v.lines.length){el.innerHTML='<div class="muted" style="margin:10px 0">Nothing in this vehicle yet. Tap an item above.</div>';return}
   el.innerHTML=v.lines.map(function(l,j){
     const p=prod(l.code),name=p?sn(p[1]):l.code;
-    return '<div class="vpln"><div class="vplh"><b>'+esc(name)+'</b><button class="vpx vpxs" onclick="VP.rmLine('+j+')">✕</button></div><div class="vplr"><input id="vpl_'+j+'" type="text" inputmode="numeric" autocomplete="off" placeholder="Boxes" value="'+esc(l.q)+'" oninput="VP.setLine('+j+',this.value)"><span class="vplw" id="vplw_'+j+'"></span><button class="secondary vpmini" onclick="VP.rest('+j+')">Rest</button><button class="secondary vpmini" id="vplf_'+j+'" onclick="VP.fit('+j+')">Fit</button></div><div class="muted" id="vplb_'+j+'"></div></div>';
+    return '<div class="vpln"><div class="vplh"><b>'+esc(name)+'</b><button class="vpx vpxs" onclick="VP.rmLine('+j+')">✕</button></div><div class="vplr"><input id="vpl_'+j+'" type="text" inputmode="numeric" autocomplete="off" placeholder="Boxes" value="'+esc(l.q)+'" oninput="VP.setLine('+j+',this.value)"><span class="vplw" id="vplw_'+j+'"></span><button class="secondary vpmini" onclick="VP.rest('+j+')">Rest</button><button class="secondary vpmini" onclick="VP.fit('+j+')">Fit</button></div><div class="muted" id="vplb_'+j+'"></div></div>';
   }).join('');
 }
 function calcAlloc(){
@@ -1895,7 +2111,7 @@ $('pm_clr').onclick=function(){['pm_ppb','pm_p1','pm_t1','pm_p2','pm_t2','pm_tol
 <style id="polish">
 :root{--blue:#1d5fa8;--bg:#f3f5f8;--line:#e2e8f0;--green:#15803d;--navy:#0f2a43}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:#1f2937;font-size:14px;line-height:1.45;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Telugu",Arial,sans-serif}
+body{background:var(--bg);color:#1f2937;font-size:14px;line-height:1.45;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif}
 header{background:linear-gradient(120deg,#0f2a43,#1d4e7e);padding:12px 16px}
 header h1{font-size:18px;font-weight:700;letter-spacing:.2px;color:#fff}
 header p{font-size:11px;opacity:.75;margin-top:3px}
